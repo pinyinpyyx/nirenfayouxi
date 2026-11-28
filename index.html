@@ -1,0 +1,2569 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>擬人魔法夾娃娃機｜小二語文課堂互動遊戲</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* 基礎字體與兒童繪本柔和背景 */
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap');
+
+    :root {
+      --bg-cream: #FFF9F0;
+      --macaron-pink: #FF9EB5;
+      --macaron-pink-dark: #E87A96;
+      --macaron-mint: #8CE0C3;
+      --macaron-blue: #7CC6FE;
+      --macaron-yellow: #FFE07D;
+      --wood-light: #E8B882;
+      --wood-dark: #C48B52;
+      --wood-border: #8B5A2B;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'Heiti TC', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 50% 20%, #FFFDF9 0%, #FDEBD3 60%, #F7D8BA 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* 16:9 電子白板主舞台容器 */
+    #stage-wrapper {
+      width: 100vw;
+      height: 100vh;
+      max-width: 177.78vh;
+      max-height: 56.25vw;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 0.8% 1.5%;
+    }
+
+    /* 頂部燈串閃爍動畫 */
+    @keyframes bulbGlowWarm {
+      0%, 100% {
+        fill: #FFF3B0;
+        filter: drop-shadow(0 0 6px #FFD166) drop-shadow(0 0 12px #FF9F1C);
+        transform: scale(1);
+      }
+      50% {
+        fill: #FFE066;
+        filter: drop-shadow(0 0 2px #FFB703);
+        transform: scale(0.92);
+      }
+    }
+
+    .fairy-bulb-odd {
+      animation: bulbGlowWarm 1.8s infinite ease-in-out;
+      transform-origin: center;
+      transform-box: fill-box;
+    }
+
+    .fairy-bulb-even {
+      animation: bulbGlowWarm 1.8s infinite ease-in-out 0.9s;
+      transform-origin: center;
+      transform-box: fill-box;
+    }
+
+    /* 玻璃艙淡淡反光 */
+    .glass-reflection {
+      background: linear-gradient(
+        115deg,
+        rgba(255, 255, 255, 0.42) 0%,
+        rgba(255, 255, 255, 0.12) 22%,
+        rgba(255, 255, 255, 0) 23%,
+        rgba(255, 255, 255, 0) 48%,
+        rgba(255, 255, 255, 0.25) 54%,
+        rgba(255, 255, 255, 0.05) 62%,
+        rgba(255, 255, 255, 0) 63%
+      );
+      pointer-events: none;
+    }
+
+    /* 小熊呼吸微動與夾錯抖動 */
+    @keyframes bearIdle {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(1.5deg); }
+    }
+
+    .bear-idle {
+      animation: bearIdle 2.4s infinite ease-in-out;
+    }
+
+    /* 魔法精靈被磁吸鎖定時的開心彈跳 */
+    @keyframes spriteMagnetLock {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.08) translateY(-3px); }
+      100% { transform: scale(1.03); }
+    }
+
+    .sprite-locked {
+      animation: spriteMagnetLock 0.25s ease-out forwards;
+    }
+
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      15% { transform: translateX(-10px) rotate(-6deg); }
+      30% { transform: translateX(10px) rotate(6deg); }
+      45% { transform: translateX(-8px) rotate(-4deg); }
+      60% { transform: translateX(8px) rotate(4deg); }
+      75% { transform: translateX(-4px) rotate(-2deg); }
+    }
+
+    .shake-wrong {
+      animation: shakeWrong 0.55s ease-in-out;
+    }
+
+    /* 夾對魔法發光 */
+    @keyframes magicGlow {
+      0%, 100% {
+        filter: drop-shadow(0 0 10px #FFD700) drop-shadow(0 0 22px #FFF3B0);
+      }
+      50% {
+        filter: drop-shadow(0 0 18px #FFEA00) drop-shadow(0 0 34px #FFFFFF);
+      }
+    }
+
+    .magic-glow {
+      animation: magicGlow 0.8s infinite ease-in-out;
+    }
+
+    /* 3D 立體大型街機按鈕 */
+    .arcade-btn {
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      cursor: pointer;
+    }
+    .arcade-btn:active, .arcade-btn.pressed {
+      transform: translateY(5px);
+    }
+
+    .btn-arrow {
+      background: linear-gradient(180deg, #8AE8CE 0%, #52C7A8 100%);
+      border: 4px solid #2C7A66;
+      box-shadow: 0 7px 0 #2C7A66, 0 10px 16px rgba(0,0,0,0.2);
+    }
+    .btn-arrow:active, .btn-arrow.pressed {
+      box-shadow: 0 2px 0 #2C7A66, 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    .btn-drop {
+      background: radial-gradient(circle at 35% 30%, #FF8A9B 0%, #FF4760 65%, #D92642 100%);
+      border: 5px solid #8F1529;
+      box-shadow: 0 8px 0 #8F1529, 0 12px 20px rgba(143, 21, 41, 0.35);
+    }
+    .btn-drop:active, .btn-drop.pressed {
+      box-shadow: 0 2px 0 #8F1529, 0 5px 10px rgba(143, 21, 41, 0.35);
+    }
+
+    /* 震動搖晃按鈕與機台震動動畫 */
+    .btn-shake {
+      background: linear-gradient(180deg, #FDE047 0%, #F59E0B 100%);
+      border: 4px solid #92400E;
+      box-shadow: 0 7px 0 #92400E, 0 10px 16px rgba(146, 64, 14, 0.25);
+    }
+    .btn-shake:active, .btn-shake.pressed {
+      box-shadow: 0 2px 0 #92400E, 0 4px 8px rgba(146, 64, 14, 0.25);
+    }
+
+    @keyframes machineShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      12% { transform: translate(-10px, -4px) rotate(-1.2deg); }
+      24% { transform: translate(10px, 3px) rotate(1.2deg); }
+      36% { transform: translate(-9px, 3px) rotate(-1deg); }
+      48% { transform: translate(9px, -3px) rotate(1deg); }
+      60% { transform: translate(-6px, -2px) rotate(-0.6deg); }
+      72% { transform: translate(6px, 2px) rotate(0.6deg); }
+      84% { transform: translate(-3px, 1px) rotate(-0.3deg); }
+    }
+
+    .machine-shaking {
+      animation: machineShake 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes spriteBounceScatter {
+      0% { transform: translateX(-50%) translateY(0) scale(1); }
+      35% { transform: translateX(-50%) translateY(-28px) scale(1.08) rotate(-6deg); }
+      70% { transform: translateX(-50%) translateY(-10px) scale(0.96) rotate(4deg); }
+      100% { transform: translateX(-50%) translateY(0) scale(1) rotate(0deg); }
+    }
+
+    .sprite-scatter-jump {
+      animation: spriteBounceScatter 0.52s ease-out;
+    }
+
+    /* 木質底座紋理 */
+    .wood-base {
+      background: repeating-linear-gradient(
+        0deg,
+        #E7B67E 0px,
+        #E7B67E 14px,
+        #DFAB70 15px,
+        #E5B278 28px
+      );
+      border: 5px solid #8A5426;
+      box-shadow: inset 0 4px 10px rgba(255,255,255,0.45), 0 10px 24px rgba(105, 60, 20, 0.25);
+    }
+
+    /* 詞語卡動畫 */
+    .word-chip {
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .word-chip:hover {
+      transform: translateY(-3px) scale(1.03);
+    }
+    .word-chip:active {
+      transform: scale(0.96);
+    }
+
+    /* 魔法鑰匙飛行動畫 */
+    @keyframes keySpinFloat {
+      0% { transform: scale(0.4) rotate(-30deg); opacity: 0; }
+      30% { transform: scale(1.25) rotate(10deg); opacity: 1; }
+      70% { transform: scale(1.1) rotate(360deg); opacity: 1; }
+      100% { transform: scale(1) rotate(360deg); opacity: 1; }
+    }
+    .key-appear {
+      animation: keySpinFloat 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 背景雲朵與星星微動 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(10px); }
+    }
+    .bg-float {
+      animation: floatSlow 5s infinite ease-in-out;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .bg-twinkle {
+      animation: twinkle 2s infinite ease-in-out;
+      transform-origin: center;
+      transform-box: fill-box;
+    }
+
+    /* 擬人魔法賦予生命：星星爆發與動態動作動畫 */
+    @keyframes magicBurstSpin {
+      0% { transform: scale(0.2) rotate(0deg); opacity: 0; }
+      40% { transform: scale(1.25) rotate(120deg); opacity: 1; }
+      100% { transform: scale(1.6) rotate(240deg); opacity: 0; }
+    }
+    .magic-burst-star {
+      animation: magicBurstSpin 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transform-origin: center;
+      transform-box: fill-box;
+    }
+
+    @keyframes cloudSob {
+      0%, 100% { transform: translateY(0px) scale(1, 1); }
+      25% { transform: translateY(-3px) scale(1.02, 0.98); }
+      50% { transform: translateY(1px) scale(0.99, 1.02); }
+      75% { transform: translateY(-2px) scale(1.01, 0.99); }
+    }
+    .anim-cloud-sob { animation: cloudSob 0.9s infinite ease-in-out; transform-origin: center; transform-box: fill-box; }
+
+    @keyframes tearDropFall {
+      0% { transform: translateY(0px); opacity: 0; }
+      25% { opacity: 1; }
+      100% { transform: translateY(26px); opacity: 0; }
+    }
+    .anim-tear-1 { animation: tearDropFall 1.1s infinite ease-in; }
+    .anim-tear-2 { animation: tearDropFall 1.1s infinite ease-in 0.55s; }
+
+    @keyframes flowerSway {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(6deg); }
+    }
+    .anim-flower-sway { animation: flowerSway 1.6s infinite ease-in-out; transform-origin: 0px 145px; }
+
+    @keyframes flowerWaveLeft {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-28deg); }
+    }
+    @keyframes flowerWaveRight {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(28deg); }
+    }
+    .anim-flower-wave-l { animation: flowerWaveLeft 0.7s infinite ease-in-out; transform-origin: 0px 75px; }
+    .anim-flower-wave-r { animation: flowerWaveRight 0.7s infinite ease-in-out 0.35s; transform-origin: 0px 75px; }
+
+    @keyframes windGustFlow {
+      0% { stroke-dashoffset: 60; opacity: 0.3; }
+      50% { opacity: 1; }
+      100% { stroke-dashoffset: 0; opacity: 0.3; }
+    }
+    .anim-wind-swirl {
+      stroke-dasharray: 30 15;
+      animation: windGustFlow 1.8s infinite linear;
+    }
+
+    @keyframes moonYawn {
+      0%, 100% { transform: rotate(-4deg) scale(1); }
+      50% { transform: rotate(5deg) scale(1.04); }
+    }
+    .anim-moon-yawn { animation: moonYawn 2.4s infinite ease-in-out; transform-origin: center; transform-box: fill-box; }
+
+    @keyframes streamJump {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-9px); }
+    }
+    .anim-stream-jump { animation: streamJump 0.55s infinite ease-in-out; }
+
+    @keyframes legRunLeft {
+      0%, 100% { transform: rotate(-32deg); }
+      50% { transform: rotate(32deg); }
+    }
+    @keyframes legRunRight {
+      0%, 100% { transform: rotate(32deg); }
+      50% { transform: rotate(-32deg); }
+    }
+    .anim-leg-run-l { animation: legRunLeft 0.45s infinite ease-in-out; transform-origin: -16px 35px; }
+    .anim-leg-run-r { animation: legRunRight 0.45s infinite ease-in-out; transform-origin: 16px 35px; }
+
+    @keyframes starWinkTilt {
+      0%, 100% { transform: rotate(-7deg) scale(1); }
+      50% { transform: rotate(7deg) scale(1.07); }
+    }
+    .anim-star-wink { animation: starWinkTilt 1.3s infinite ease-in-out; transform-origin: center; transform-box: fill-box; }
+
+    @keyframes eyeBlinkCycle {
+      0%, 42%, 58%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(0.1); }
+    }
+    .anim-star-eye-blink { animation: eyeBlinkCycle 1.6s infinite ease-in-out; transform-origin: center; transform-box: fill-box; }
+    .anim-star-eye-blink-delay { animation: eyeBlinkCycle 1.6s infinite ease-in-out 0.8s; transform-origin: center; transform-box: fill-box; }
+
+    @keyframes autumnLeafFall {
+      0% { transform: translate(0px, 0px) rotate(0deg); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translate(22px, 65px) rotate(140deg); opacity: 0; }
+    }
+    .anim-autumn-leaf-1 { animation: autumnLeafFall 2.2s infinite ease-in; }
+    .anim-autumn-leaf-2 { animation: autumnLeafFall 2.2s infinite ease-in 1.1s; }
+
+    @keyframes treeAutumnTransform {
+      0% { transform: scale(0.95); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    .anim-tree-autumn { animation: treeAutumnTransform 1.5s infinite alternate ease-in-out; transform-origin: center; transform-box: fill-box; }
+
+    @keyframes rainHitWindow {
+      0% { transform: translateY(-22px); opacity: 0; }
+      40% { transform: translateY(0px); opacity: 1; }
+      75% { transform: translateY(4px) scale(1.15, 0.85); opacity: 0.9; }
+      100% { transform: translateY(12px); opacity: 0; }
+    }
+    .anim-rain-hit-1 { animation: rainHitWindow 1.3s infinite ease-in; }
+    .anim-rain-hit-2 { animation: rainHitWindow 1.3s infinite ease-in 0.45s; }
+    .anim-rain-hit-3 { animation: rainHitWindow 1.3s infinite ease-in 0.85s; }
+
+    @keyframes rainDance {
+      0%, 100% { transform: translateY(0px) rotate(-10deg); }
+      25% { transform: translateY(-12px) rotate(0deg); }
+      50% { transform: translateY(0px) rotate(10deg); }
+      75% { transform: translateY(-12px) rotate(0deg); }
+    }
+    .anim-rain-dance { animation: rainDance 1.1s infinite ease-in-out; transform-origin: center; transform-box: fill-box; }
+
+    @keyframes umbrellaRainSlidePassive {
+      0% { transform: translate(0px, 0px); opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translate(-82px, 52px); opacity: 0; }
+    }
+    .anim-umbrella-slide-passive-l { animation: umbrellaRainSlidePassive 1.7s infinite ease-in; }
+
+    @keyframes umbrellaRainSlidePassiveRight {
+      0% { transform: translate(0px, 0px); opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translate(82px, 52px); opacity: 0; }
+    }
+    .anim-umbrella-slide-passive-r { animation: umbrellaRainSlidePassiveRight 1.7s infinite ease-in 0.85s; }
+
+    @keyframes umbrellaRainSlideExcited {
+      0% { transform: translate(0px, 0px) rotate(0deg) scale(1); opacity: 0; }
+      15% { opacity: 1; }
+      65% { transform: translate(78px, 46px) rotate(18deg) scale(1.05); opacity: 1; }
+      85% { transform: translate(102px, 32px) rotate(-12deg) scale(1.12); opacity: 1; }
+      100% { transform: translate(118px, 55px) rotate(0deg) scale(1); opacity: 0; }
+    }
+    .anim-umbrella-slide-excited-r { animation: umbrellaRainSlideExcited 1.5s infinite ease-in-out; transform-origin: center; transform-box: fill-box; }
+
+    @keyframes umbrellaRainSlideExcitedLeft {
+      0% { transform: translate(0px, 0px) rotate(0deg) scale(1); opacity: 0; }
+      15% { opacity: 1; }
+      65% { transform: translate(-78px, 46px) rotate(-18deg) scale(1.05); opacity: 1; }
+      85% { transform: translate(-102px, 32px) rotate(12deg) scale(1.12); opacity: 1; }
+      100% { transform: translate(-118px, 55px) rotate(0deg) scale(1); opacity: 0; }
+    }
+    .anim-umbrella-slide-excited-l { animation: umbrellaRainSlideExcitedLeft 1.5s infinite ease-in-out 0.75s; transform-origin: center; transform-box: fill-box; }
+
+    @keyframes sunStretch {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.09) rotate(4deg); }
+    }
+    .anim-sun-stretch { animation: sunStretch 1.6s infinite ease-in-out; transform-origin: center; transform-box: fill-box; }
+  </style>
+</head>
+<body>
+  <!-- 全畫面慶祝彩帶畫布 -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-[120]"></canvas>
+
+  <!-- 16:9 電子白板主舞台 -->
+  <div id="stage-wrapper">
+    <!-- 頂部教學控制列與步驟進度燈號 -->
+    <header class="flex items-center justify-between bg-white/90 backdrop-blur-md rounded-2xl px-4 py-1.5 mb-1.5 border-4 border-[#F5C6AA] shadow-md shrink-0">
+      <!-- 左側：標題與關卡徽章 -->
+      <div class="flex items-center gap-3">
+        <span class="bg-[#FF8FA3] text-white font-black px-3 py-1 rounded-xl text-base md:text-lg shadow-sm border-2 border-[#D96B80]">
+          小二語文・擬人法
+        </span>
+        <button id="btn-level-select" onclick="openLevelModal()" class="bg-[#FFF0D6] hover:bg-[#FFE2B0] text-[#7A491D] font-black px-3.5 py-1 rounded-xl text-base md:text-lg border-2 border-[#E0A96D] flex items-center gap-1.5 transition cursor-pointer">
+          <span>🎯 第 <span id="hud-level-num">1</span> / <span id="hud-total-num">6</span> 關</span>
+          <span class="text-xs bg-[#E0A96D] text-white px-1.5 py-0.5 rounded-md">選關</span>
+        </button>
+      </div>
+
+      <!-- 中央：三步驟教學燈號 -->
+      <div class="flex items-center gap-1.5 md:gap-2.5 text-sm md:text-base font-black">
+        <div id="step-badge-1" class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#3B82F6] text-white shadow transition-all">
+          <span class="w-5 h-5 rounded-full bg-white text-[#3B82F6] flex items-center justify-center text-xs font-black">1</span>
+          <span>夾動作精靈</span>
+        </div>
+        <span class="text-[#C89F7D] font-black">➔</span>
+        <div id="step-badge-2" class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 text-gray-400 border-2 border-gray-200 transition-all">
+          <span class="w-5 h-5 rounded-full bg-gray-300 text-white flex items-center justify-center text-xs font-black">2</span>
+          <span>夾心情精靈</span>
+        </div>
+        <span class="text-[#C89F7D] font-black">➔</span>
+        <div id="step-badge-3" class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 text-gray-400 border-2 border-gray-200 transition-all">
+          <span class="w-5 h-5 rounded-full bg-gray-300 text-white flex items-center justify-center text-xs font-black">3</span>
+          <span>魔法排句</span>
+        </div>
+      </div>
+
+      <!-- 右側：重玩本關 & 音效開關 -->
+      <div class="flex items-center gap-2">
+        <button onclick="openCustomImageModal()" class="bg-[#FCE7F3] hover:bg-[#FBCFE8] text-[#BE185D] font-bold px-3 py-1 rounded-xl border-2 border-[#F472B6] text-sm md:text-base transition cursor-pointer">
+          🖼️ 換自訂圖片
+        </button>
+        <button onclick="resetCurrentLevel()" class="bg-[#E8F4FD] hover:bg-[#D0E8FA] text-[#2563EB] font-bold px-3 py-1 rounded-xl border-2 border-[#93C5FD] text-sm md:text-base transition cursor-pointer">
+          🔄 重玩本關
+        </button>
+        <button id="btn-sound" onclick="toggleSound()" class="bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#92400E] font-bold px-3 py-1 rounded-xl border-2 border-[#FCD34D] text-sm md:text-base transition cursor-pointer">
+          🔊 音效：開
+        </button>
+      </div>
+    </header>
+
+    <!-- 主遊戲區：夾娃娃機本體 + 右側收集欄 -->
+    <main class="flex-1 flex gap-3 min-h-0 items-stretch justify-center">
+      <!-- 夾娃娃機外殼 -->
+      <div id="claw-machine-cabinet" class="flex-1 max-w-5xl flex flex-col bg-gradient-to-b from-[#FFB5C5] via-[#FFC8D4] to-[#FFA6BA] rounded-[2.2rem] p-2 md:p-2.5 border-[5px] border-[#C96B82] shadow-2xl relative">
+        
+        <!-- 機台頂部拱形招牌與暖光燈串 -->
+        <div class="relative bg-gradient-to-r from-[#FF7597] via-[#FF8FA3] to-[#FF7597] rounded-t-[1.7rem] rounded-b-2xl py-1 px-4 border-4 border-[#B84A65] shadow-md flex flex-col items-center justify-center shrink-0">
+          <!-- 燈串 SVG -->
+          <svg class="w-full h-4 overflow-visible" viewBox="0 0 800 24" preserveAspectRatio="none">
+            <path d="M 10,4 Q 200,22 400,6 Q 600,22 790,4" fill="none" stroke="#8F394E" stroke-width="3" />
+            <g id="fairy-lights-group"></g>
+          </svg>
+          <!-- 招牌大字 -->
+          <div class="flex items-center gap-2.5 -mt-1">
+            <span class="text-xl md:text-2xl">✨</span>
+            <h1 class="text-white font-black text-xl md:text-2xl tracking-wider drop-shadow-[0_3px_0_#A63A55]">
+              擬人魔法夾娃娃機
+            </h1>
+            <span class="text-xl md:text-2xl">🧚</span>
+          </div>
+        </div>
+
+        <!-- 任務指引橫幅（動態提示目前步驟） -->
+        <div id="instruction-banner" class="my-1 bg-[#FFFDF7] border-3 border-[#F3B97D] rounded-2xl px-4 py-1 flex items-center justify-between shadow-sm shrink-0">
+          <div class="flex items-center gap-2">
+            <span id="banner-icon" class="text-xl md:text-2xl">🧚‍♂️</span>
+            <p id="banner-text" class="text-[#5C3A1D] font-black text-sm md:text-lg">
+              第 1 步：請幫【烏雲】找找看，它會做什麼「動作」呢？移動鉗爪夾起藍色動作魔法精靈！
+            </p>
+          </div>
+          <span id="banner-hint-tag" class="hidden sm:inline-block bg-[#DBEAFE] text-[#1D4ED8] font-black px-3 py-0.5 rounded-full text-xs md:text-sm border border-[#93C5FD]">
+            藍色精靈＝動作
+          </span>
+        </div>
+
+        <!-- 透明玻璃艙（加大高度比例，提供寬敞上半部事物舞台與精靈夾取空間） -->
+        <div id="glass-chamber" class="relative flex-1 min-h-[290px] rounded-2xl border-4 border-[#9AC7E3] overflow-hidden bg-[#EBF7FF] shadow-inner">
+          <!-- 動態繪本風格 SVG 場景背景（含上半部事物無五官/賦予生命雙階段舞台） -->
+          <div id="scene-bg-container" class="absolute inset-0 w-full h-full"></div>
+
+          <!-- 魔法賦予生命爆發特效層 -->
+          <div id="life-magic-burst" class="hidden absolute top-[6%] left-1/2 -translate-x-1/2 z-20 pointer-events-none flex flex-col items-center">
+            <svg width="240" height="190" viewBox="0 0 240 190" class="magic-burst-star overflow-visible">
+              <polygon points="120,10 132,65 185,45 148,88 205,115 145,122 165,175 120,135 75,175 95,122 35,115 92,88 55,45 108,65" fill="#FFF3B0" stroke="#F59E0B" stroke-width="3" opacity="0.9"/>
+              <circle cx="50" cy="40" r="8" fill="#FF7597"/>
+              <circle cx="195" cy="45" r="9" fill="#4CC9F0"/>
+              <circle cx="40" cy="140" r="7" fill="#06D6A0"/>
+              <circle cx="200" cy="145" r="8" fill="#FFD166"/>
+            </svg>
+          </div>
+
+          <!-- 左上角：主角狀態指示牌 -->
+          <div class="absolute top-3 left-3 z-20 bg-white/95 backdrop-blur-sm border-4 border-[#F6AD55] rounded-2xl px-3.5 py-1.5 shadow-lg flex items-center gap-2.5">
+            <div id="subject-mini-icon" class="w-8 h-8 flex items-center justify-center"></div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-[#B7791F] leading-none">本關主角</span>
+                <span id="subject-life-badge" class="text-[11px] font-black px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600">
+                  💤 沉睡無五官
+                </span>
+              </div>
+              <div id="subject-name-display" class="text-lg md:text-2xl font-black text-[#744210] leading-tight">烏雲</div>
+            </div>
+          </div>
+
+          <!-- 右上角：操作鍵盤小提示 -->
+          <div class="absolute top-3 right-3 z-20 bg-white/85 backdrop-blur-sm border-2 border-[#CBD5E1] rounded-xl px-2.5 py-1 text-xs font-bold text-slate-600 shadow">
+            ⌨️ <span class="bg-slate-200 px-1.5 py-0.5 rounded text-slate-800">←</span> <span class="bg-slate-200 px-1.5 py-0.5 rounded text-slate-800">→</span> 移動，<span class="bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded">Enter</span> 夾取
+          </div>
+
+          <!-- 頂部滑軌 -->
+          <div class="absolute top-0 left-0 right-0 h-3 bg-gradient-to-b from-slate-400 to-slate-200 border-b-2 border-slate-500 z-20"></div>
+
+          <!-- 機械鉗爪與對準輔助光束（由 JS 控制 left % 與垂降高度） -->
+          <div id="claw-assembly" class="absolute top-2 z-25 flex flex-col items-center pointer-events-none" style="left: 50%; transform: translateX(-50%);">
+            <!-- 滑輪車 -->
+            <div class="w-14 h-5 bg-gradient-to-b from-[#FF8FA3] to-[#E05A7A] rounded-b-xl border-2 border-[#9E354F] shadow flex items-center justify-around px-1.5">
+              <div class="w-2.5 h-2.5 rounded-full bg-yellow-200 border border-amber-600"></div>
+              <div class="w-2.5 h-2.5 rounded-full bg-yellow-200 border border-amber-600"></div>
+            </div>
+            <!-- 可伸縮金屬拉桿 -->
+            <div id="claw-rope" class="w-2.5 bg-gradient-to-r from-slate-400 via-slate-100 to-slate-500 border-x border-slate-600" style="height: 24px;"></div>
+            <!-- 鉗爪本體 SVG -->
+            <div class="relative flex flex-col items-center">
+              <svg id="claw-svg" width="84" height="60" viewBox="0 0 84 64" class="overflow-visible drop-shadow-md">
+                <circle cx="42" cy="10" r="9" fill="#FFD166" stroke="#9C6615" stroke-width="3" />
+                <circle cx="42" cy="10" r="3.5" fill="#FFF3B0" />
+                <g id="claw-arm-left" style="transform-origin: 35px 12px; transition: transform 0.22s ease;">
+                  <path d="M 35 12 L 14 32 L 24 54" fill="none" stroke="#64748B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M 35 12 L 14 32 L 24 54" fill="none" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                </g>
+                <g id="claw-arm-right" style="transform-origin: 49px 12px; transition: transform 0.22s ease;">
+                  <path d="M 49 12 L 70 32 L 60 54" fill="none" stroke="#64748B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M 49 12 L 70 32 L 60 54" fill="none" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                </g>
+              </svg>
+              <!-- 垂直對準虛線光束 -->
+              <div id="aim-laser" class="w-1 h-72 border-l-4 border-dashed border-amber-400/75 -mt-2"></div>
+            </div>
+          </div>
+
+          <!-- 艙內魔法精靈舞台區（位於玻璃艙下半部，上方留出充裕空間展示事物） -->
+          <div id="bears-stage" class="absolute inset-x-4 bottom-2 h-[48%] z-10 flex items-end justify-around">
+            <!-- 由 JS 動態生成 4 隻抱字卡魔法精靈 -->
+          </div>
+
+          <!-- 玻璃反光覆蓋層（明確 pointer-events-none 且層級低於互動彈窗） -->
+          <div class="glass-reflection absolute inset-0 z-20 pointer-events-none"></div>
+
+          <!-- 步驟三：魔法句子重組捲軸覆蓋層（最高互動層級 z-[100]，確保所有按鈕完全可點擊） -->
+          <div id="sentence-overlay" class="hidden absolute inset-0 z-[100] bg-[#2D1B4E]/50 backdrop-blur-xs flex items-center justify-center p-3 pointer-events-auto">
+            <div class="bg-[#FFFDF7] border-[5px] border-[#F6AD55] rounded-3xl w-full max-w-3xl p-4 md:p-5 shadow-2xl flex flex-col gap-3 relative z-[101]">
+              <!-- 捲軸標題 -->
+              <div class="flex items-center justify-between border-b-2 border-amber-200 pb-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-2xl md:text-3xl">🪄</span>
+                  <h2 class="text-lg md:text-2xl font-black text-[#744210]">
+                    第 3 步：魔法句子重組！點選詞語排成通順的擬人句
+                  </h2>
+                </div>
+                <button type="button" onclick="clearSentenceSlots()" class="bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-900 font-black px-3.5 py-1.5 rounded-xl text-sm md:text-base border-2 border-amber-400 cursor-pointer shadow-xs">
+                  ↺ 清空重排
+                </button>
+              </div>
+
+              <!-- 已收集的精靈線索提示 -->
+              <div class="flex flex-wrap items-center justify-center gap-3 bg-[#FFF5E4] rounded-2xl py-2 px-3 border border-amber-200 text-sm md:text-base font-bold text-[#6B4226]">
+                <span>主角：<strong id="clue-subject" class="text-[#D97706] text-lg">烏雲</strong></span>
+                <span>＋</span>
+                <span class="bg-yellow-100 px-2.5 py-0.5 rounded-lg border border-yellow-300">💛 心情精靈：<strong id="clue-mood" class="text-[#B45309]">傷心</strong></span>
+                <span>＋</span>
+                <span class="bg-blue-100 px-2.5 py-0.5 rounded-lg border border-blue-300">💙 動作精靈：<strong id="clue-action" class="text-[#1D4ED8]">哭泣</strong></span>
+              </div>
+
+              <!-- 句子排列作答槽 -->
+              <div id="sentence-dropzone" class="min-h-[68px] bg-white border-4 border-dashed border-[#60A5FA] rounded-2xl p-2.5 flex flex-wrap items-center justify-center gap-2.5 shadow-inner">
+                <span class="text-slate-400 font-bold text-base md:text-lg">👇 請按順序點擊下方詞語卡片 👇</span>
+              </div>
+
+              <!-- 詞語選項池 -->
+              <div id="word-bank" class="flex flex-wrap items-center justify-center gap-3 py-1">
+                <!-- 詞語按鈕由 JS 生成 -->
+              </div>
+
+              <!-- 檢查答案按鈕（加大尺寸與點擊熱區） -->
+              <div class="flex justify-center pt-1">
+                <button type="button" id="btn-check-sentence" onclick="checkSentenceOrder()" class="bg-gradient-to-r from-[#34D399] to-[#10B981] hover:from-[#10B981] hover:to-[#059669] text-white font-black text-xl md:text-2xl px-10 py-3 rounded-2xl border-b-4 border-[#047857] shadow-xl active:translate-y-1 transition cursor-pointer flex items-center gap-2.5">
+                  <span>✨ 施展魔法，檢查句子！</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 通關慶祝與獎狀彈窗（在賦予生命動畫展示完畢後，於下半部不完全遮擋上方活起來的主角） -->
+          <!-- 通關慶祝與獎狀彈窗（極致精簡貼底單行橫幅，完全不遮擋上方動畫） -->
+          <div id="victory-overlay" class="hidden absolute inset-x-3 bottom-2 z-[100] bg-[#FFFDF9]/95 backdrop-blur-md border-4 border-[#F6AD55] rounded-2xl px-4 py-2 shadow-xl flex flex-wrap items-center justify-between gap-2 pointer-events-auto">
+            <div class="flex items-center gap-2">
+              <span class="text-xl md:text-2xl animate-bounce">🎉</span>
+              <h2 id="victory-title" class="text-sm md:text-base font-black text-[#D9536F]">
+                擬人魔法成功！
+              </h2>
+            </div>
+            <!-- 完整擬人句與分析標籤 -->
+            <div class="flex flex-wrap items-center justify-center gap-2 bg-[#FFF6E5] border-2 border-[#F6AD55] rounded-xl px-3 py-1">
+              <div id="victory-sentence" class="text-lg md:text-xl font-black text-[#4A2E16] tracking-wide">
+                烏雲在傷心地哭泣。
+              </div>
+              <div id="victory-analysis" class="hidden sm:flex items-center gap-1.5 text-xs font-bold">
+                <!-- 動態分析標籤 -->
+              </div>
+            </div>
+            <button type="button" id="btn-next-level" onclick="nextLevel()" class="bg-gradient-to-r from-[#FF7597] to-[#FF5277] hover:brightness-105 text-white font-black text-sm md:text-base px-5 py-1.5 rounded-xl border-b-3 border-[#B8324F] shadow active:translate-y-0.5 transition cursor-pointer shrink-0">
+              下一關 ➔
+            </button>
+          </div>
+        </div>
+
+        <!-- 機台木質底座與大型街機操作按鈕 -->
+        <div class="wood-base mt-2 rounded-2xl px-4 py-2 flex items-center justify-between gap-4 shrink-0 relative">
+          <!-- 左側：上鎖的取物洞口 -->
+          <div class="flex items-center gap-3">
+            <div id="prize-chute" class="relative w-32 md:w-40 h-20 bg-[#3D2512] rounded-2xl border-4 border-[#6E421F] shadow-inner overflow-hidden flex items-center justify-center">
+              <!-- 洞口內部滑道背景 -->
+              <div class="absolute inset-x-2 bottom-1 h-5 bg-[#241509] rounded-lg"></div>
+              <!-- 掉落的精靈動畫容器 -->
+              <div id="chute-dolls-drop" class="relative z-10 flex items-center justify-center gap-1.5 transition-all duration-700 opacity-0 -translate-y-16">
+                <span class="text-3xl md:text-4xl">🧚‍♂️</span>
+                <span class="text-3xl md:text-4xl">🧚‍♀️</span>
+              </div>
+              <!-- 透明玻璃門與金黃色大鎖頭 -->
+              <div id="chute-door" class="absolute inset-0 z-20 bg-sky-100/35 backdrop-blur-[1px] border-2 border-white/60 flex flex-col items-center justify-center transition-all duration-500 origin-top">
+                <div id="chute-padlock" class="flex flex-col items-center transition-transform duration-300">
+                  <div class="w-6 h-4 border-4 border-amber-400 rounded-t-full -mb-1"></div>
+                  <div class="w-9 h-7 bg-gradient-to-b from-amber-300 to-amber-500 rounded-lg border-2 border-amber-800 flex items-center justify-center shadow">
+                    <div class="w-2 h-2.5 bg-amber-950 rounded-full"></div>
+                  </div>
+                </div>
+                <span id="chute-status-text" class="text-[11px] font-black text-white bg-black/55 px-2 py-0.5 rounded-full mt-1">
+                  排句解鎖取物
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 中央提示：魔法精靈類型說明 -->
+          <div class="hidden lg:flex flex-col items-center bg-[#FFF8EB]/90 px-4 py-1.5 rounded-xl border-2 border-[#B87B44]">
+            <span class="text-xs font-black text-[#7C4A1E] mb-0.5">魔法精靈圖鑑</span>
+            <div class="flex items-center gap-3 text-sm font-black">
+              <span class="text-[#1D4ED8] flex items-center gap-1">💙 藍色精靈＝動作</span>
+              <span class="text-[#B45309] flex items-center gap-1">💛 黃色精靈＝心情</span>
+            </div>
+          </div>
+
+          <!-- 右側：三個大型街機操作按鈕（左、右、紅色下落） -->
+          <div class="flex items-center gap-2.5 md:gap-4">
+            <!-- 震動搖晃按鈕 -->
+            <button type="button" id="btn-shake" onclick="shakeMachine()" class="arcade-btn btn-shake w-16 h-16 md:w-18 md:h-18 rounded-2xl flex flex-col items-center justify-center text-[#78350F]" aria-label="震動分開娃娃" title="震動娃娃機，讓重疊的精靈分開">
+              <span class="text-xl md:text-2xl leading-none">📳</span>
+              <span class="text-xs font-black mt-0.5">震動</span>
+            </button>
+
+            <!-- 左箭頭按鈕 -->
+            <button type="button" id="btn-left" class="arcade-btn btn-arrow w-16 h-16 md:w-18 md:h-18 rounded-2xl flex flex-col items-center justify-center text-[#134E3F]" aria-label="向左移動">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z"/>
+              </svg>
+              <span class="text-xs font-black -mt-1">向左</span>
+            </button>
+
+            <!-- 右箭頭按鈕 -->
+            <button type="button" id="btn-right" class="arcade-btn btn-arrow w-16 h-16 md:w-18 md:h-18 rounded-2xl flex flex-col items-center justify-center text-[#134E3F]" aria-label="向右移動">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
+              </svg>
+              <span class="text-xs font-black -mt-1">向右</span>
+            </button>
+
+            <!-- 大型紅色圓形下落按鈕 -->
+            <button type="button" id="btn-drop" onclick="triggerGrab()" class="arcade-btn btn-drop w-20 h-20 md:w-22 md:h-22 rounded-full flex flex-col items-center justify-center text-white ml-1" aria-label="下落夾取">
+              <span class="text-xl md:text-2xl font-black tracking-wider drop-shadow">夾！</span>
+              <span class="text-[11px] font-bold opacity-90">下落抓取</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右側：已收集魔法精靈展示欄 -->
+      <aside class="w-44 md:w-52 bg-white/90 backdrop-blur-md rounded-[2rem] p-3 border-4 border-[#F5C6AA] shadow-xl flex flex-col justify-between shrink-0">
+        <div>
+          <div class="bg-[#FFF0D6] border-2 border-[#E6B17A] rounded-2xl py-2 px-2 text-center mb-3">
+            <h3 class="font-black text-[#7C4A1E] text-base md:text-lg">🎒 精靈收集箱</h3>
+            <p class="text-xs font-bold text-[#A66E38]">夾齊兩隻就能排句！</p>
+          </div>
+
+          <!-- 槽位 1：動作魔法精靈（藍色精靈） -->
+          <div class="mb-3">
+            <div class="text-xs font-black text-[#1D4ED8] mb-1 flex items-center justify-between">
+              <span>第 1 隻：動作精靈</span>
+              <span id="slot-action-status" class="text-slate-400">未獲得</span>
+            </div>
+            <div id="collected-action-box" class="h-32 rounded-2xl border-3 border-dashed border-[#93C5FD] bg-[#EFF6FF]/70 flex flex-col items-center justify-center p-2 transition-all">
+              <span class="text-3xl opacity-30">💙</span>
+              <span class="text-xs font-bold text-blue-500 mt-1">動作魔法精靈</span>
+            </div>
+          </div>
+
+          <!-- 槽位 2：心情魔法精靈（黃色精靈） -->
+          <div>
+            <div class="text-xs font-black text-[#B45309] mb-1 flex items-center justify-between">
+              <span>第 2 隻：心情精靈</span>
+              <span id="slot-mood-status" class="text-slate-400">未獲得</span>
+            </div>
+            <div id="collected-mood-box" class="h-32 rounded-2xl border-3 border-dashed border-[#FCD34D] bg-[#FFFBEB]/70 flex flex-col items-center justify-center p-2 transition-all">
+              <span class="text-3xl opacity-30">💛</span>
+              <span class="text-xs font-bold text-amber-600 mt-1">心情魔法精靈</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部通關星星進度 -->
+        <div class="bg-[#FDF2F8] border-2 border-[#FBCFE8] rounded-2xl p-2 text-center">
+          <div class="text-xs font-black text-[#BE185D] mb-1">全班通關星星</div>
+          <div id="stars-progress" class="flex flex-wrap justify-center gap-1 text-base">
+            <!-- 8 顆星星進度 -->
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- 飛行的魔法鑰匙（解鎖動畫元素） -->
+  <div id="flying-key" class="hidden fixed z-[110] pointer-events-none text-6xl drop-shadow-[0_0_16px_#FFD700]">
+    🗝️
+  </div>
+
+  <!-- 溫和回饋浮動氣泡（替代 alert） -->
+  <div id="toast-message" class="fixed top-20 left-1/2 -translate-x-1/2 z-[115] pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-3">
+    <div id="toast-inner" class="bg-white border-4 border-[#FF8FA3] text-[#7A2E43] font-black text-lg md:text-2xl px-6 py-2.5 rounded-full shadow-2xl flex items-center gap-2.5">
+      <span id="toast-icon">💡</span>
+      <span id="toast-text">再想想看喔！</span>
+    </div>
+  </div>
+
+  <!-- 選關彈窗 -->
+  <div id="level-modal" class="hidden fixed inset-0 z-[110] bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-[#FFFDF8] border-[5px] border-[#F6AD55] rounded-3xl max-w-2xl w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-2xl md:text-3xl font-black text-[#744210]">🎯 選擇擬人魔法關卡</h2>
+        <button type="button" onclick="closeLevelModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-black w-10 h-10 rounded-full text-xl cursor-pointer">✕</button>
+      </div>
+      <div id="level-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <!-- 8 個關卡卡片由 JS 生成 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 老師自訂題目圖片設定彈窗 -->
+  <div id="custom-img-modal" class="hidden fixed inset-0 z-[115] bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-[#FFFDF8] border-[5px] border-[#F472B6] rounded-3xl max-w-3xl w-full p-5 md:p-6 shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b-2 border-pink-200 pb-3 mb-3 shrink-0">
+        <div>
+          <h2 class="text-xl md:text-2xl font-black text-[#9D174D]">🖼️ 老師自訂關卡媒體（支援 JPG / PNG / GIF / MP4）</h2>
+          <p class="text-xs md:text-sm font-bold text-slate-500 mt-0.5">上傳後會自動循環播放（較小的圖片會自動保存於瀏覽器；較大的 MP4 影片在本次開啟期間有效）</p>
+        </div>
+        <button type="button" onclick="closeCustomImageModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-black w-10 h-10 rounded-full text-xl cursor-pointer shrink-0">✕</button>
+      </div>
+
+      <div id="custom-img-list" class="overflow-y-auto space-y-3 pr-1 flex-1">
+        <!-- 由 JS 動態生成 6 關圖片上傳設定 -->
+      </div>
+
+      <div class="mt-4 pt-3 border-t-2 border-pink-100 flex items-center justify-between shrink-0">
+        <button type="button" onclick="resetAllCustomImages()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold px-4 py-2 rounded-xl text-sm border border-slate-300 cursor-pointer">
+          🗑️ 全部恢復預設插畫
+        </button>
+        <button type="button" onclick="closeCustomImageModal()" class="bg-gradient-to-r from-[#FF7597] to-[#EC4899] text-white font-black px-6 py-2 rounded-xl text-base shadow cursor-pointer">
+          ✅ 完成並套用
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全破榮譽獎狀彈窗 -->
+  <div id="master-modal" class="hidden fixed inset-0 z-[110] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-gradient-to-b from-[#FFFDF7] to-[#FFF3D6] border-[6px] border-[#F59E0B] rounded-[2.5rem] max-w-2xl w-full p-6 md:p-8 text-center shadow-2xl relative">
+      <div class="text-5xl md:text-6xl mb-2">🏆👑🧚</div>
+      <div class="inline-block bg-amber-500 text-white font-black px-4 py-1 rounded-full text-sm mb-2">全班通關榮譽獎狀</div>
+      <h2 class="text-3xl md:text-4xl font-black text-[#92400E] mb-3">
+        恭喜成為「擬人魔法大師」！
+      </h2>
+      <p class="text-lg md:text-xl font-bold text-[#78350F] leading-relaxed mb-5">
+        你們成功幫烏雲、小花、月亮、小溪、星星和雨滴都找到了人類的「動作」與「心情」，把萬物賦予了生動的生命！
+      </p>
+      <div class="flex justify-center gap-4">
+        <button type="button" onclick="restartAllGame()" class="bg-gradient-to-r from-[#FF7597] to-[#FF4760] text-white font-black text-xl px-8 py-3 rounded-2xl border-b-4 border-[#9E1B32] shadow-lg cursor-pointer hover:brightness-105">
+          🔄 從第 1 關重新挑戰
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. 內建題庫資料（嚴格遵守指定 8 題結構）
+     * =========================================================================
+     */
+    const QUESTIONS = [
+      {
+        sceneName: "烏雲",
+        bgImg: "cloud.png",
+        customIdleImg: "cloud_1.mp4",  // 老師可直接填寫本地圖片檔名，例如 "my_cloud_1.png"
+        customAliveImg: "cloud_2.mp4", // 老師可直接填寫賦予生命後的圖片或 GIF，例如 "my_cloud_2.gif"
+        actionCorrect: "哭泣",
+        actionWrong: ["跳舞", "吃飯", "跳高"],
+        moodCorrect: "傷心",
+        moodWrong: ["開心", "興奮", "懶洋洋"],
+        words: ["烏雲", "在", "傷心地", "哭泣"],
+        answerSentence: "烏雲在傷心地哭泣。"
+      },
+      {
+        sceneName: "小花",
+        bgImg: "flower.png",
+        customIdleImg: "flower_1.mp4",
+        customAliveImg: "flower_2.mp4",
+        actionCorrect: "揮手",
+        actionWrong: ["奔跑", "睡覺", "打籃球"],
+        moodCorrect: "熱情",
+        moodWrong: ["難過", "生氣", "緊張"],
+        words: ["小花", "在風中", "熱情地", "揮手"],
+        answerSentence: "小花在風中熱情地揮手。"
+      },
+      {
+        sceneName: "月亮",
+        bgImg: "moon.png",
+        customIdleImg: "moon_1.mp4",
+        customAliveImg: "moon_2.mp4",
+        actionCorrect: "打呵欠",
+        actionWrong: ["跳繩", "唱歌", "奔跑"],
+        moodCorrect: "懶洋洋",
+        moodWrong: ["興奮", "害羞", "傷心"],
+        words: ["月亮", "懶洋洋地", "打呵欠"],
+        answerSentence: "月亮懶洋洋地打呵欠。"
+      },
+      {
+        sceneName: "小溪",
+        bgImg: "stream.png",
+        customIdleImg: "river_1.mp4",
+        customAliveImg: "river_2.mp4",
+        actionCorrect: "奔跑",
+        actionWrong: ["打瞌睡", "畫畫", "坐好"],
+        moodCorrect: "快活",
+        moodWrong: ["疲倦", "害羞", "難過"],
+        words: ["小溪", "快活地", "向前奔跑"],
+        answerSentence: "小溪快活地向前奔跑。"
+      },
+      {
+        sceneName: "星星",
+        bgImg: "star.png",
+        customIdleImg: "star_1.mp4",
+        customAliveImg: "star_2.mp4",
+        actionCorrect: "眨眼睛",
+        actionWrong: ["吃東西", "踢球", "睡覺"],
+        moodCorrect: "好奇",
+        moodWrong: ["傷心", "懶洋洋", "生氣"],
+        words: ["星星", "好奇地", "眨眼睛"],
+        answerSentence: "星星好奇地眨眼睛。"
+      },
+      {
+        sceneName: "雨滴",
+        bgImg: "raindrop.png",
+        customIdleImg: "raindrops_1.mp4",
+        customAliveImg: "raindrops_2.mp4",
+        actionCorrect: "溜滑梯",
+        actionWrong: ["寫字", "看書", "打籃球"],
+        moodCorrect: "興奮",
+        moodWrong: ["傷心", "疲倦", "生氣"],
+        words: ["雨滴", "在雨傘上", "興奮地", "溜滑梯"],
+        answerSentence: "雨滴在雨傘上興奮地溜滑梯。"
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 2. Web Audio API 可愛音效合成器（完全離線無外部依賴）
+     * =========================================================================
+     */
+    class SoundEffects {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type = 'sine', duration = 0.12, volume = 0.15, delay = 0) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {
+          // 忽略瀏覽器音訊限制錯誤
+        }
+      }
+
+      moveTick() {
+        this.playTone(520, 'triangle', 0.05, 0.08);
+      }
+
+      clawDrop() {
+        this.playTone(340, 'sine', 0.18, 0.12, 0);
+        this.playTone(260, 'sine', 0.22, 0.12, 0.12);
+      }
+
+      catchSuccess() {
+        // 清脆叮咚三連音
+        this.playTone(587.33, 'triangle', 0.15, 0.18, 0);     // D5
+        this.playTone(739.99, 'triangle', 0.15, 0.18, 0.1);   // F#5
+        this.playTone(880.00, 'triangle', 0.35, 0.22, 0.2);   // A5
+      }
+
+      catchWrong() {
+        // 溫和可愛的嘟嘟提示音
+        this.playTone(300, 'sine', 0.16, 0.16, 0);
+        this.playTone(240, 'sine', 0.24, 0.16, 0.15);
+      }
+
+      popWord() {
+        this.playTone(660, 'sine', 0.08, 0.12);
+      }
+
+      unlockKey() {
+        // 魔法鑰匙旋轉與開鎖清脆聲
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => this.playTone(n, 'sine', 0.18, 0.16, i * 0.08));
+      }
+
+      victoryFanfare() {
+        // 歡樂通關小號旋律
+        const melody = [
+          { f: 523.25, d: 0.14, t: 0 },
+          { f: 659.25, d: 0.14, t: 0.14 },
+          { f: 783.99, d: 0.14, t: 0.28 },
+          { f: 1046.5, d: 0.4, t: 0.42 },
+          { f: 880.00, d: 0.15, t: 0.72 },
+          { f: 1046.5, d: 0.5, t: 0.88 }
+        ];
+        melody.forEach(m => this.playTone(m.f, 'triangle', m.d, 0.2, m.t));
+      }
+
+      magicLifeSparkle() {
+        // 擬人魔法賦予生命時的閃耀豎琴滑音
+        const harp = [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.5, 1567.98];
+        harp.forEach((f, idx) => this.playTone(f, 'sine', 0.28, 0.15, idx * 0.06));
+      }
+
+      machineShake() {
+        // 機台震動晃動的低頻機械隆隆聲與精靈彈跳聲
+        this.playTone(130, 'sawtooth', 0.14, 0.14, 0);
+        this.playTone(110, 'sawtooth', 0.14, 0.14, 0.11);
+        this.playTone(145, 'sawtooth', 0.16, 0.14, 0.22);
+        this.playTone(440, 'triangle', 0.12, 0.12, 0.34);
+        this.playTone(587.33, 'triangle', 0.16, 0.14, 0.42);
+      }
+    }
+
+    const sfx = new SoundEffects();
+
+    // 老師自訂圖片／影片的本地儲存狀態
+    const CUSTOM_IMG_STORAGE_KEY = 'personification_claw_custom_images_v1';
+    let savedCustomImages = {};
+    try {
+      const rawCustom = localStorage.getItem(CUSTOM_IMG_STORAGE_KEY);
+      if (rawCustom) savedCustomImages = JSON.parse(rawCustom);
+    } catch (e) {
+      savedCustomImages = {};
+    }
+
+    /**
+     * =========================================================================
+     * 3. 兒童繪本風格 SVG 場景背景生成器（支援自訂圖片覆蓋 + 雙階段動態）
+     * =========================================================================
+     */
+    function isVideoSource(src) {
+      if (!src) return false;
+      return src.startsWith('data:video/') || src.startsWith('blob:') || /\.(mp4|webm|ogg)(\?.*)?$/i.test(src);
+    }
+
+    function renderStageVisual(levelIndex, isAlive = false) {
+      const q = QUESTIONS[levelIndex];
+      const stored = savedCustomImages[levelIndex] || {};
+      const idleSrc = stored.idle || q.customIdleImg;
+      const aliveSrc = stored.alive || q.customAliveImg;
+      const chosenSrc = isAlive ? (aliveSrc || idleSrc) : idleSrc;
+
+      if (chosenSrc) {
+        const mutedAttr = sfx.enabled ? '' : 'muted';
+        const mediaTag = isVideoSource(chosenSrc)
+          ? `<video id="stage-custom-video" src="${chosenSrc}" autoplay loop ${mutedAttr} playsinline class="max-h-full max-w-full object-contain"></video>`
+          : `<img src="${chosenSrc}" alt="${q.sceneName}" class="max-h-full max-w-full object-contain" />`;
+
+        return `
+          <div class="w-full h-full flex flex-col items-center justify-start pt-3 px-4 bg-gradient-to-b from-[#EBF7FF] to-[#FFF9F0]">
+            <div class="h-[46%] max-w-[68%] flex items-center justify-center rounded-2xl overflow-hidden shadow-md border-4 border-white/90 bg-white/70">
+              ${mediaTag}
+            </div>
+          </div>
+        `;
+      }
+      return getSceneIllustrationSVG(q.bgImg, isAlive);
+    }
+
+    function getSceneIllustrationSVG(bgImg, isAlive = false) {
+      switch (bgImg) {
+        case "cloud.png":
+          return `
+            <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+              <defs>
+                <linearGradient id="skyCloud" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="${isAlive ? '#C6DDF5' : '#DCE8F5'}"/>
+                  <stop offset="100%" stop-color="#F2F7FC"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="450" fill="url(#skyCloud)"/>
+              <!-- 遠山草地 -->
+              <path d="M0 375 Q 180 305 380 365 T 800 345 L 800 450 L 0 450 Z" fill="#C5DEC9"/>
+              <path d="M0 395 Q 260 340 520 390 T 800 375 L 800 450 L 0 450 Z" fill="#A9CFAF"/>
+              <!-- 中央大型烏雲主角展示區（位於玻璃艙上半部寬敞舞台） -->
+              <g class="${isAlive ? 'anim-cloud-sob' : ''}" transform="translate(295, 22)">
+                <path d="M55 115 C22 115 8 92 20 68 C15 36 46 15 76 26 C96 5 138 8 154 33 C185 29 205 56 193 84 C207 105 189 118 164 118 Z" fill="#7D93B2" stroke="#536885" stroke-width="4.5"/>
+                ${isAlive ? `
+                  <!-- 賦予生命：皺眉傷心哭泣五官與掉落淚珠 -->
+                  <path d="M68 58 L 88 65" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+                  <path d="M142 58 L 122 65" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+                  <path d="M70 74 Q 80 67 90 74" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+                  <path d="M120 74 Q 130 67 140 74" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+                  <path d="M94 94 Q 105 81 116 94" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+                  <path class="anim-tear-1" d="M76 80 Q 69 93 76 100 Q 83 93 76 80 Z" fill="#38BDF8" stroke="#0284C7" stroke-width="1.5"/>
+                  <path class="anim-tear-2" d="M134 80 Q 127 93 134 100 Q 141 93 134 80 Z" fill="#38BDF8" stroke="#0284C7" stroke-width="1.5"/>
+                ` : `
+                  <!-- 初始階段：純粹無五官的靜態烏雲 -->
+                  <path d="M52 98 Q 105 104 160 98" fill="none" stroke="#94A9C7" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+                `}
+              </g>
+              <!-- 旁側配角小雲 -->
+              <path d="M100 95 C80 95 72 80 82 67 C82 50 105 43 120 53 C135 43 158 53 155 71 C165 81 158 95 140 95 Z" fill="#B8C9DE" opacity="0.75"/>
+              <path d="M620 105 C600 105 592 90 602 77 C602 60 625 53 640 63 C655 53 678 63 675 81 C685 91 678 105 660 105 Z" fill="#B8C9DE" opacity="0.75"/>
+            </svg>`;
+
+        case "flower.png":
+          return `
+            <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+              <defs>
+                <linearGradient id="skyFlower" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#D4F3FF"/>
+                  <stop offset="100%" stop-color="#FFFCEB"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="450" fill="url(#skyFlower)"/>
+              <path d="M110 85 C85 85 75 68 88 53 C90 32 118 25 135 38 C155 26 182 38 178 60 C190 72 180 85 160 85 Z" fill="#FFFFFF"/>
+              <!-- 右上角漩渦風圖案 -->
+              <g transform="translate(650, 62)">
+                <path class="anim-wind-swirl" d="M -70 10 Q -15 -10 35 12 C 62 24 68 -8 45 -18 C 28 -25 18 -6 32 4" fill="none" stroke="#60A5FA" stroke-width="5" stroke-linecap="round"/>
+                <path class="anim-wind-swirl" style="animation-delay: 0.6s;" d="M -50 34 Q 5 18 55 36 C 75 44 80 20 62 14" fill="none" stroke="#93C5FD" stroke-width="4" stroke-linecap="round"/>
+              </g>
+              <path d="M0 335 Q 220 280 450 330 T 800 315 L 800 450 L 0 450 Z" fill="#B7E4C7"/>
+              <path d="M0 370 Q 320 330 600 375 T 800 360 L 800 450 L 0 450 Z" fill="#95D5B2"/>
+              <!-- 中央大型小花主角（初始在風中左右搖擺，賦予生命後熱情揮手） -->
+              <g transform="translate(400, 92)">
+                <g class="anim-flower-sway">
+                  <path d="M0 30 Q -6 85 0 145" fill="none" stroke="#52B788" stroke-width="11" stroke-linecap="round"/>
+                  <!-- 兩片葉子手臂 -->
+                  <g class="${isAlive ? 'anim-flower-wave-l' : ''}">
+                    <ellipse cx="-28" cy="78" rx="25" ry="12" transform="rotate(-25 -28 78)" fill="#74C69D" stroke="#40916C" stroke-width="2.5"/>
+                  </g>
+                  <g class="${isAlive ? 'anim-flower-wave-r' : ''}">
+                    <ellipse cx="28" cy="78" rx="25" ry="12" transform="rotate(25 28 78)" fill="#74C69D" stroke="#40916C" stroke-width="2.5"/>
+                  </g>
+                  <!-- 粉紅花瓣 -->
+                  <circle cx="0" cy="-36" r="24" fill="#FF9EBB"/>
+                  <circle cx="34" cy="-11" r="24" fill="#FF9EBB"/>
+                  <circle cx="21" cy="30" r="24" fill="#FF9EBB"/>
+                  <circle cx="-21" cy="30" r="24" fill="#FF9EBB"/>
+                  <circle cx="-34" cy="-11" r="24" fill="#FF9EBB"/>
+                  <!-- 花蕊 -->
+                  <circle cx="0" cy="0" r="27" fill="#FFD166" stroke="#F4A261" stroke-width="3.5"/>
+                  ${isAlive ? `
+                    <!-- 賦予生命：熱情笑眼、紅腮紅與燦爛微笑 -->
+                    <path d="M-13 -4 Q -8 -11 -3 -4" fill="none" stroke="#5C3A1D" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M3 -4 Q 8 -11 13 -4" fill="none" stroke="#5C3A1D" stroke-width="3.5" stroke-linecap="round"/>
+                    <circle cx="-15" cy="4" r="5" fill="#FF7597" opacity="0.85"/>
+                    <circle cx="15" cy="4" r="5" fill="#FF7597" opacity="0.85"/>
+                    <path d="M-9 6 Q 0 17 9 6 Z" fill="#FF6B6B" stroke="#5C3A1D" stroke-width="2.5"/>
+                  ` : `
+                    <!-- 初始階段：無五官花蕊小點紋理 -->
+                    <circle cx="-6" cy="-4" r="2" fill="#F4A261" opacity="0.65"/>
+                    <circle cx="7" cy="3" r="2" fill="#F4A261" opacity="0.65"/>
+                    <circle cx="-2" cy="8" r="2" fill="#F4A261" opacity="0.65"/>
+                  `}
+                </g>
+              </g>
+            </svg>`;
+
+        case "moon.png":
+          return `
+            <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+              <defs>
+                <linearGradient id="skyMoon" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#3B4275"/>
+                  <stop offset="100%" stop-color="#6B73A8"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="450" fill="url(#skyMoon)"/>
+              <circle class="bg-twinkle" cx="140" cy="75" r="4" fill="#FFF3B0"/>
+              <circle class="bg-twinkle" cx="230" cy="135" r="3" fill="#FFF3B0"/>
+              <circle class="bg-twinkle" cx="620" cy="85" r="5" fill="#FFF3B0"/>
+              <circle class="bg-twinkle" cx="690" cy="165" r="3.5" fill="#FFF3B0"/>
+              <path d="M0 365 Q 250 320 500 360 T 800 345 L 800 450 L 0 450 Z" fill="#4A5285"/>
+              <!-- 彎月主角 -->
+              <g class="${isAlive ? 'anim-moon-yawn' : ''}" transform="translate(345, 25)">
+                <path d="M70 10 C22 16 -5 64 13 112 C30 155 84 170 120 144 C84 147 52 119 48 80 C45 48 56 25 70 10 Z" fill="#FFE066" stroke="#F4A261" stroke-width="4.5" stroke-linejoin="round"/>
+                ${isAlive ? `
+                  <!-- 賦予生命：惺忪睡眼、張嘴打呵欠與 Zzz -->
+                  <path d="M24 74 Q 33 81 42 74" fill="none" stroke="#6B4226" stroke-width="3.5" stroke-linecap="round"/>
+                  <ellipse cx="36" cy="100" rx="8" ry="11" fill="#FF8FA3" stroke="#6B4226" stroke-width="3"/>
+                  <text x="72" y="42" fill="#FFF3B0" font-size="22" font-weight="900">zZ</text>
+                  <text x="95" y="24" fill="#FFF3B0" font-size="16" font-weight="900">z</text>
+                ` : ``}
+              </g>
+            </svg>`;
+
+        case "stream.png":
+          return `
+            <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+              <rect width="800" height="450" fill="#E0F7FA"/>
+              <path d="M0 175 L 800 175 L 800 450 L 0 450 Z" fill="#B7E4C7"/>
+              <!-- 小溪水道 -->
+              <path d="M335 175 C 275 245, 495 310, 355 450 L 545 450 C 625 320, 415 245, 455 175 Z" fill="#64DFDF" stroke="#48BFE3" stroke-width="4"/>
+              <path d="M375 235 Q 400 227 425 235" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+              <path d="M415 305 Q 440 297 465 305" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+              <!-- 上半部主視覺：小溪精靈水浪主角（賦予生命後長出雙腳快活向前奔跑） -->
+              <g class="${isAlive ? 'anim-stream-jump' : ''}" transform="translate(400, 96)">
+                ${isAlive ? `
+                  <!-- 奔跑的雙腳與運動鞋 -->
+                  <g class="anim-leg-run-l">
+                    <path d="M-16 36 L -24 64 L -6 64" fill="none" stroke="#0284C7" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <ellipse cx="-12" cy="66" rx="13" ry="7" fill="#FF7597" stroke="#9D174D" stroke-width="2.5"/>
+                  </g>
+                  <g class="anim-leg-run-r">
+                    <path d="M16 36 L 24 64 L 42 64" fill="none" stroke="#0284C7" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <ellipse cx="36" cy="66" rx="13" ry="7" fill="#FF7597" stroke="#9D174D" stroke-width="2.5"/>
+                  </g>
+                  <!-- 揮舞的雙手 -->
+                  <path d="M-62 22 Q -84 6 -76 -10" fill="none" stroke="#0096C7" stroke-width="7" stroke-linecap="round"/>
+                  <path d="M62 22 Q 86 12 88 -4" fill="none" stroke="#0096C7" stroke-width="7" stroke-linecap="round"/>
+                ` : ``}
+                <path d="M-75 35 Q -45 -25 0 12 Q 40 -32 78 35 Q 35 55 0 48 Q -40 55 -75 35 Z" fill="#48CAE4" stroke="#0096C7" stroke-width="4" stroke-linejoin="round"/>
+                ${isAlive ? `
+                  <!-- 賦予生命：快活笑眼、開心大笑與飛濺水花 -->
+                  <path d="M-24 14 Q -17 5 -10 14" fill="none" stroke="#023E8A" stroke-width="3.5" stroke-linecap="round"/>
+                  <path d="M12 14 Q 19 5 26 14" fill="none" stroke="#023E8A" stroke-width="3.5" stroke-linecap="round"/>
+                  <path d="M-10 23 Q 1 35 12 23 Z" fill="#FF7597" stroke="#023E8A" stroke-width="2.5"/>
+                  <circle cx="-68" cy="-16" r="6" fill="#90E0EF"/>
+                  <circle cx="72" cy="-18" r="7" fill="#90E0EF"/>
+                ` : `
+                  <!-- 初始階段：純淨無五官的靜靜水浪 -->
+                  <path d="M-30 24 Q 0 18 30 24" fill="none" stroke="#ADE8F4" stroke-width="3.5" stroke-linecap="round"/>
+                `}
+              </g>
+            </svg>`;
+
+        case "star.png":
+          return `
+            <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+              <defs>
+                <linearGradient id="skyStar" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#2B3A67"/>
+                  <stop offset="100%" stop-color="#496A9C"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="450" fill="url(#skyStar)"/>
+              <path d="M0 370 Q 240 315 500 365 T 800 350 L 800 450 L 0 450 Z" fill="#3B527E"/>
+              <!-- 中央大星星主角 -->
+              <g transform="translate(400, 102)">
+                <g class="${isAlive ? 'anim-star-wink' : ''}">
+                  <polygon points="0,-72 20,-23 72,-19 32,15 45,66 0,38 -45,66 -32,15 -72,-19 -20,-23" fill="#FFE066" stroke="#F4A261" stroke-width="4.5" stroke-linejoin="round"/>
+                  ${isAlive ? `
+                    <!-- 賦予生命：大眼睛在夜空中一眨一眨 -->
+                    <g class="anim-star-eye-blink">
+                      <circle cx="-15" cy="-2" r="6.5" fill="#5C3A1D"/>
+                      <circle cx="-13" cy="-4.5" r="2.4" fill="#FFFFFF"/>
+                    </g>
+                    <g class="anim-star-eye-blink-delay">
+                      <circle cx="15" cy="-2" r="6.5" fill="#5C3A1D"/>
+                      <circle cx="17" cy="-4.5" r="2.4" fill="#FFFFFF"/>
+                    </g>
+                    <path d="M-7 16 Q 0 24 7 16" fill="none" stroke="#5C3A1D" stroke-width="3.5" stroke-linecap="round"/>
+                  ` : ``}
+                </g>
+              </g>
+              <!-- 左側小星星伴侶 -->
+              <g transform="translate(230, 88) scale(0.58)">
+                <g class="${isAlive ? 'anim-star-wink' : ''}" style="animation-delay: 0.4s;">
+                  <polygon points="0,-72 20,-23 72,-19 32,15 45,66 0,38 -45,66 -32,15 -72,-19 -20,-23" fill="#FFF3B0" stroke="#F4A261" stroke-width="5" stroke-linejoin="round"/>
+                  ${isAlive ? `
+                    <g class="anim-star-eye-blink-delay">
+                      <circle cx="-15" cy="-2" r="7" fill="#5C3A1D"/>
+                      <circle cx="-13" cy="-4" r="2.5" fill="#FFFFFF"/>
+                    </g>
+                    <g class="anim-star-eye-blink">
+                      <circle cx="15" cy="-2" r="7" fill="#5C3A1D"/>
+                      <circle cx="17" cy="-4" r="2.5" fill="#FFFFFF"/>
+                    </g>
+                    <path d="M-7 16 Q 0 24 7 16" fill="none" stroke="#5C3A1D" stroke-width="4" stroke-linecap="round"/>
+                  ` : ``}
+                </g>
+              </g>
+              <!-- 右側小星星伴侶 -->
+              <g transform="translate(570, 92) scale(0.62)">
+                <g class="${isAlive ? 'anim-star-wink' : ''}" style="animation-delay: 0.7s;">
+                  <polygon points="0,-72 20,-23 72,-19 32,15 45,66 0,38 -45,66 -32,15 -72,-19 -20,-23" fill="#FFF3B0" stroke="#F4A261" stroke-width="5" stroke-linejoin="round"/>
+                  ${isAlive ? `
+                    <g class="anim-star-eye-blink">
+                      <circle cx="-15" cy="-2" r="7" fill="#5C3A1D"/>
+                      <circle cx="-13" cy="-4" r="2.5" fill="#FFFFFF"/>
+                    </g>
+                    <g class="anim-star-eye-blink-delay">
+                      <circle cx="15" cy="-2" r="7" fill="#5C3A1D"/>
+                      <circle cx="17" cy="-4" r="2.5" fill="#FFFFFF"/>
+                    </g>
+                    <path d="M-7 16 Q 0 24 7 16" fill="none" stroke="#5C3A1D" stroke-width="4" stroke-linecap="round"/>
+                  ` : ``}
+                </g>
+              </g>
+              <circle class="bg-twinkle" cx="145" cy="145" r="4.5" fill="#FFF3B0"/>
+              <circle class="bg-twinkle" cx="660" cy="145" r="5" fill="#FFF3B0"/>
+            </svg>`;
+
+        case "tree.png":
+          return `
+            <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+              <defs>
+                <linearGradient id="skyAutumn" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FFF2D6"/>
+                  <stop offset="100%" stop-color="#FFE6B8"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="450" fill="url(#skyAutumn)"/>
+              <!-- 秋天暖黃草坡 -->
+              <path d="M0 350 Q 280 305 560 350 T 800 335 L 800 450 L 0 450 Z" fill="#E9C46A"/>
+              <!-- 中央秋天金黃色大樹主角（賦予生命後高興地換上亮麗金黃新衣並飄落金葉） -->
+              <g transform="translate(400, 118)">
+                <rect x="-22" y="18" width="44" height="125" rx="10" fill="#9C6644" stroke="#7F5539" stroke-width="4"/>
+                <path d="M-20 58 Q -58 35 -70 15" fill="none" stroke="#9C6644" stroke-width="13" stroke-linecap="round"/>
+                <path d="M20 58 Q 58 35 70 15" fill="none" stroke="#9C6644" stroke-width="13" stroke-linecap="round"/>
+                <!-- 樹冠（初始為柔和秋黃，賦予生命後煥發燦爛金黃新衣光彩） -->
+                <g class="${isAlive ? 'anim-tree-autumn' : ''}">
+                  <circle cx="0" cy="-35" r="66" fill="${isAlive ? '#FFB703' : '#E9C46A'}" stroke="${isAlive ? '#D97706' : '#B5838D'}" stroke-width="4"/>
+                  <circle cx="-54" cy="-6" r="46" fill="${isAlive ? '#FCA311' : '#E9C46A'}" stroke="${isAlive ? '#D97706' : '#B5838D'}" stroke-width="4"/>
+                  <circle cx="54" cy="-6" r="46" fill="${isAlive ? '#FCA311' : '#E9C46A'}" stroke="${isAlive ? '#D97706' : '#B5838D'}" stroke-width="4"/>
+                  <circle cx="0" cy="-22" r="60" fill="${isAlive ? '#FFC300' : '#E9C46A'}"/>
+                  ${isAlive ? `
+                    <!-- 閃亮新衣星星點綴與飄落金葉 -->
+                    <text x="-65" y="-48" fill="#FFF3B0" font-size="22" font-weight="900">✨</text>
+                    <text x="45" y="-52" fill="#FFF3B0" font-size="22" font-weight="900">✨</text>
+                    <ellipse class="anim-autumn-leaf-1" cx="-45" cy="25" rx="9" ry="5" fill="#FB8500"/>
+                    <ellipse class="anim-autumn-leaf-2" cx="45" cy="20" rx="9" ry="5" fill="#FFB703"/>
+                    <!-- 賦予生命：高興笑眼與燦爛笑容 -->
+                    <path d="M-25 -22 Q -18 -31 -11 -22" fill="none" stroke="#5C3A1D" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M11 -22 Q 18 -31 25 -22" fill="none" stroke="#5C3A1D" stroke-width="4" stroke-linecap="round"/>
+                    <circle cx="-28" cy="-12" r="6.5" fill="#FF7597" opacity="0.85"/>
+                    <circle cx="28" cy="-12" r="6.5" fill="#FF7597" opacity="0.85"/>
+                    <path d="M-13 -8 Q 0 9 13 -8 Z" fill="#FF6B6B" stroke="#5C3A1D" stroke-width="2.5"/>
+                  ` : ``}
+                </g>
+              </g>
+            </svg>`;
+
+        case "raindrop.png":
+          return `
+            <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+              <rect width="800" height="450" fill="#E6F4FA"/>
+              <!-- 室內大窗戶 -->
+              <rect x="190" y="16" width="420" height="230" rx="20" fill="#CBE8F6" stroke="#D4A373" stroke-width="12"/>
+              <line x1="400" y1="16" x2="400" y2="246" stroke="#D4A373" stroke-width="10"/>
+              <line x1="190" y1="130" x2="610" y2="130" stroke="#D4A373" stroke-width="10"/>
+              ${!isAlive ? `
+                <!-- 初始階段：很多顆無五官小雨點打在窗戶上的動態 -->
+                <g class="anim-rain-hit-1">
+                  <path d="M265 40 C274 53 277 61 277 66 A12 12 0 1 1 253 66 C253 61 256 53 265 40 Z" fill="#63B3ED"/>
+                  <path d="M465 36 C474 49 477 57 477 62 A12 12 0 1 1 453 62 C453 57 456 49 465 36 Z" fill="#63B3ED"/>
+                  <path d="M335 148 C344 161 347 169 347 174 A12 12 0 1 1 323 174 C323 169 326 161 335 148 Z" fill="#63B3ED"/>
+                </g>
+                <g class="anim-rain-hit-2">
+                  <path d="M345 55 C354 68 357 76 357 81 A12 12 0 1 1 333 81 C333 76 336 68 345 55 Z" fill="#76E4F7"/>
+                  <path d="M540 62 C549 75 552 83 552 88 A12 12 0 1 1 528 88 C528 83 531 75 540 62 Z" fill="#76E4F7"/>
+                  <path d="M255 158 C264 171 267 179 267 184 A12 12 0 1 1 243 184 C243 179 246 171 255 158 Z" fill="#76E4F7"/>
+                </g>
+                <g class="anim-rain-hit-3">
+                  <path d="M445 152 C454 165 457 173 457 178 A12 12 0 1 1 433 178 C433 173 436 165 445 152 Z" fill="#63B3ED"/>
+                  <path d="M535 162 C544 175 547 183 547 188 A12 12 0 1 1 523 188 C523 183 526 175 535 162 Z" fill="#63B3ED"/>
+                </g>
+              ` : `
+                <!-- 賦予生命後：小雨滴在窗上快樂地跳舞 -->
+                <g transform="translate(290, 92)">
+                  <g class="anim-rain-dance">
+                    <path d="M-24 18 Q -42 4 -36 -8" fill="none" stroke="#3182CE" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M24 18 Q 42 4 36 -8" fill="none" stroke="#3182CE" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M0 -34 C22 -5 29 14 29 26 A29 29 0 1 1 -29 26 C-29 14 -22 -5 0 -34 Z" fill="#63B3ED" stroke="#3182CE" stroke-width="3.5"/>
+                    <path d="M-11 20 Q -7 14 -3 20" fill="none" stroke="#1A365D" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M3 20 Q 7 14 11 20" fill="none" stroke="#1A365D" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M-6 28 Q 0 36 6 28 Z" fill="#FF7597" stroke="#1A365D" stroke-width="2"/>
+                    <text x="-44" y="-14" fill="#EC4899" font-size="22" font-weight="900">♪</text>
+                  </g>
+                </g>
+                <g transform="translate(400, 102)">
+                  <g class="anim-rain-dance" style="animation-delay: 0.3s;">
+                    <path d="M-22 16 Q -38 2 -32 -10" fill="none" stroke="#00B5D8" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M22 16 Q 38 2 32 -10" fill="none" stroke="#00B5D8" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M0 -30 C19 -4 25 12 25 22 A25 25 0 1 1 -25 22 C-25 12 -19 -4 0 -30 Z" fill="#76E4F7" stroke="#00B5D8" stroke-width="3.5"/>
+                    <path d="M-9 17 Q -6 12 -2 17" fill="none" stroke="#1A365D" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M2 17 Q 6 12 9 17" fill="none" stroke="#1A365D" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M-5 24 Q 0 31 5 24 Z" fill="#FF7597" stroke="#1A365D" stroke-width="2"/>
+                  </g>
+                </g>
+                <g transform="translate(510, 92)">
+                  <g class="anim-rain-dance" style="animation-delay: 0.6s;">
+                    <path d="M-24 18 Q -42 4 -36 -8" fill="none" stroke="#3182CE" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M24 18 Q 42 4 36 -8" fill="none" stroke="#3182CE" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M0 -34 C22 -5 29 14 29 26 A29 29 0 1 1 -29 26 C-29 14 -22 -5 0 -34 Z" fill="#63B3ED" stroke="#3182CE" stroke-width="3.5"/>
+                    <path d="M-11 20 Q -7 14 -3 20" fill="none" stroke="#1A365D" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M3 20 Q 7 14 11 20" fill="none" stroke="#1A365D" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M-6 28 Q 0 36 6 28 Z" fill="#FF7597" stroke="#1A365D" stroke-width="2"/>
+                    <text x="26" y="-14" fill="#8B5CF6" font-size="22" font-weight="900">♫</text>
+                  </g>
+                </g>
+              `}
+            </svg>`;
+
+        case "star.png":
+          return `
+            <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+              <defs>
+                <linearGradient id="skyStar" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#2B3A67"/>
+                  <stop offset="100%" stop-color="#496A9C"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="450" fill="url(#skyStar)"/>
+              <path d="M0 370 Q 240 315 500 365 T 800 350 L 800 450 L 0 450 Z" fill="#3B527E"/>
+              <!-- 中央大星星主角 -->
+              <g transform="translate(400, 102)">
+                <g class="${isAlive ? 'anim-star-wink' : ''}">
+                  <polygon points="0,-72 20,-23 72,-19 32,15 45,66 0,38 -45,66 -32,15 -72,-19 -20,-23" fill="#FFE066" stroke="#F4A261" stroke-width="4.5" stroke-linejoin="round"/>
+                  ${isAlive ? `
+                    <!-- 賦予生命：一隻好奇大眼、一隻俏皮眨眼 -->
+                    <circle cx="-15" cy="-2" r="6" fill="#5C3A1D"/>
+                    <circle cx="-13" cy="-4" r="2.2" fill="#FFFFFF"/>
+                    <path d="M8 -2 L 22 -6 M8 -2 L 22 3" fill="none" stroke="#5C3A1D" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M-7 16 Q 0 24 7 16" fill="none" stroke="#5C3A1D" stroke-width="3.5" stroke-linecap="round"/>
+                  ` : ``}
+                </g>
+              </g>
+              <circle class="bg-twinkle" cx="170" cy="95" r="5" fill="#FFF3B0"/>
+              <circle class="bg-twinkle" cx="635" cy="95" r="6" fill="#FFF3B0"/>
+            </svg>`;
+
+        case "tree.png":
+          return `
+            <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+              <rect width="800" height="450" fill="#E3F6FF"/>
+              <path d="M0 350 Q 280 305 560 350 T 800 335 L 800 450 L 0 450 Z" fill="#A9E5BB"/>
+              <!-- 中央大樹主角 -->
+              <g transform="translate(400, 118)">
+                <rect x="-22" y="18" width="44" height="125" rx="10" fill="#B07D4F" stroke="#7F5539" stroke-width="4"/>
+                <!-- 左右樹枝（賦予生命後熱情揮手） -->
+                <path class="${isAlive ? 'anim-tree-wave-l' : ''}" d="M-20 58 Q -65 32 -78 8" fill="none" stroke="#B07D4F" stroke-width="14" stroke-linecap="round"/>
+                <path class="${isAlive ? 'anim-tree-wave-r' : ''}" d="M20 58 Q 65 32 78 8" fill="none" stroke="#B07D4F" stroke-width="14" stroke-linecap="round"/>
+                <!-- 樹冠 -->
+                <circle cx="0" cy="-35" r="66" fill="#74C69D" stroke="#40916C" stroke-width="4"/>
+                <circle cx="-54" cy="-6" r="46" fill="#74C69D" stroke="#40916C" stroke-width="4"/>
+                <circle cx="54" cy="-6" r="46" fill="#74C69D" stroke="#40916C" stroke-width="4"/>
+                <circle cx="0" cy="-22" r="60" fill="#74C69D"/>
+                ${isAlive ? `
+                  <!-- 賦予生命：熱情笑臉 -->
+                  <circle cx="-18" cy="-24" r="5" fill="#1E293B"/>
+                  <circle cx="-16" cy="-26" r="1.8" fill="#FFFFFF"/>
+                  <circle cx="18" cy="-24" r="5" fill="#1E293B"/>
+                  <circle cx="20" cy="-26" r="1.8" fill="#FFFFFF"/>
+                  <circle cx="-27" cy="-14" r="6" fill="#FF8FA3" opacity="0.8"/>
+                  <circle cx="27" cy="-14" r="6" fill="#FF8FA3" opacity="0.8"/>
+                  <path d="M-12 -10 Q 0 6 12 -10 Z" fill="#FF6B6B" stroke="#1E293B" stroke-width="2.5"/>
+                ` : ``}
+              </g>
+            </svg>`;
+
+        case "raindrop.png":
+          return `
+            <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+              <defs>
+                <linearGradient id="skyUmbrella" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#D9F0FF"/>
+                  <stop offset="100%" stop-color="#F2FAFF"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="450" fill="url(#skyUmbrella)"/>
+              <!-- 背景柔和雨絲與草地 -->
+              <line x1="150" y1="35" x2="140" y2="65" stroke="#90CDF4" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+              <line x1="650" y1="45" x2="640" y2="75" stroke="#90CDF4" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+              <line x1="210" y1="90" x2="200" y2="120" stroke="#90CDF4" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+              <line x1="600" y1="100" x2="590" y2="130" stroke="#90CDF4" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+              <path d="M0 365 Q 250 320 520 365 T 800 345 L 800 450 L 0 450 Z" fill="#B7E4C7"/>
+
+              <!-- 中央彩色大雨傘 -->
+              <g transform="translate(400, 125)">
+                <!-- 傘柄與彎鉤 -->
+                <path d="M 0 -55 L 0 88 C 0 105 -24 105 -24 88" fill="none" stroke="#B7791F" stroke-width="9" stroke-linecap="round"/>
+                <!-- 傘頂尖端 -->
+                <path d="M 0 -76 L 0 -55" stroke="#F59E0B" stroke-width="7" stroke-linecap="round"/>
+                <!-- 傘面（左右對稱弧形滑梯坡道） -->
+                <path d="M -135 28 C -125 -38 -55 -62 0 -62 C 55 -62 125 -38 135 28 Q 95 14 65 28 Q 32 14 0 28 Q -32 14 -65 28 Q -95 14 -135 28 Z" fill="#FF8FA3" stroke="#D9536F" stroke-width="4" stroke-linejoin="round"/>
+                <!-- 中間黃色傘面拼色 -->
+                <path d="M -52 24 C -45 -32 -22 -62 0 -62 C 22 -62 45 -32 52 24 Q 26 14 0 28 Q -26 14 -52 24 Z" fill="#FFD166" stroke="#D9536F" stroke-width="3.5" stroke-linejoin="round"/>
+
+                ${!isAlive ? `
+                  <!-- 初始階段：無五官小雨滴順著雨傘弧面自然滑落 -->
+                  <g class="anim-umbrella-slide-passive-l" transform="translate(-28, -52)">
+                    <path d="M0 -18 C11 -2 15 7 15 14 A15 15 0 1 1 -15 14 C-15 7 -11 -2 0 -18 Z" fill="#63B3ED" stroke="#3182CE" stroke-width="2.5"/>
+                  </g>
+                  <g class="anim-umbrella-slide-passive-r" transform="translate(28, -52)">
+                    <path d="M0 -18 C11 -2 15 7 15 14 A15 15 0 1 1 -15 14 C-15 7 -11 -2 0 -18 Z" fill="#76E4F7" stroke="#00B5D8" stroke-width="2.5"/>
+                  </g>
+                ` : `
+                  <!-- 賦予生命後：小雨滴長出手腳與興奮笑臉，在雨傘上高舉雙手興奮地溜滑梯 -->
+                  <g class="anim-umbrella-slide-excited-r" transform="translate(24, -56)">
+                    <!-- 興奮高舉的雙手 -->
+                    <path d="M-15 8 Q -30 -8 -24 -18" fill="none" stroke="#2563EB" stroke-width="4.5" stroke-linecap="round"/>
+                    <path d="M15 8 Q 30 -8 24 -18" fill="none" stroke="#2563EB" stroke-width="4.5" stroke-linecap="round"/>
+                    <!-- 水滴身體 -->
+                    <path d="M0 -24 C15 -3 20 9 20 18 A20 20 0 1 1 -20 18 C-20 9 -15 -3 0 -24 Z" fill="#63B3ED" stroke="#2563EB" stroke-width="3"/>
+                    <!-- 興奮星星笑眼與大笑嘴巴 -->
+                    <path d="M-9 13 Q -6 7 -3 13" fill="none" stroke="#1E3A8A" stroke-width="2.8" stroke-linecap="round"/>
+                    <path d="M3 13 Q 6 7 9 13" fill="none" stroke="#1E3A8A" stroke-width="2.8" stroke-linecap="round"/>
+                    <path d="M-6 19 Q 0 28 6 19 Z" fill="#FF7597" stroke="#1E3A8A" stroke-width="2"/>
+                    <text x="16" y="-12" fill="#F59E0B" font-size="18" font-weight="900">★</text>
+                  </g>
+                  <g class="anim-umbrella-slide-excited-l" transform="translate(-24, -56)">
+                    <path d="M-15 8 Q -30 -8 -24 -18" fill="none" stroke="#0284C7" stroke-width="4.5" stroke-linecap="round"/>
+                    <path d="M15 8 Q 30 -8 24 -18" fill="none" stroke="#0284C7" stroke-width="4.5" stroke-linecap="round"/>
+                    <path d="M0 -24 C15 -3 20 9 20 18 A20 20 0 1 1 -20 18 C-20 9 -15 -3 0 -24 Z" fill="#76E4F7" stroke="#0284C7" stroke-width="3"/>
+                    <path d="M-9 13 Q -6 7 -3 13" fill="none" stroke="#1E3A8A" stroke-width="2.8" stroke-linecap="round"/>
+                    <path d="M3 13 Q 6 7 9 13" fill="none" stroke="#1E3A8A" stroke-width="2.8" stroke-linecap="round"/>
+                    <path d="M-6 19 Q 0 28 6 19 Z" fill="#FF7597" stroke="#1E3A8A" stroke-width="2"/>
+                    <text x="-28" y="-12" fill="#EC4899" font-size="18" font-weight="900">♪</text>
+                  </g>
+                `}
+              </g>
+            </svg>`;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 4. 可愛魔法精靈 SVG 模板（藍色水滴動作魔法精靈 / 黃色星星心情魔法精靈）
+     * =========================================================================
+     */
+    function createSpriteSVG(type, wordText) {
+      const isAction = type === 'action';
+      // 藍色水滴雲朵精靈 vs 黃色星星暖陽精靈
+      const bodyFill = isAction ? '#7CC6FE' : '#FFE07D';
+      const bodyStroke = isAction ? '#2563EB' : '#D97706';
+      const wingFill = isAction ? '#E0F2FE' : '#FEF9C3';
+      const hatOrBowFill = isAction ? '#3B82F6' : '#FF7597';
+      const cardBorder = isAction ? '#2563EB' : '#D97706';
+      const textColor = isAction ? '#1E3A8A' : '#78350F';
+      const badgeBg = isAction ? '#DBEAFE' : '#FEF3C7';
+      const badgeLabel = isAction ? '動作精靈' : '心情精靈';
+
+      const fontSize = wordText.length >= 4 ? 21 : wordText.length === 3 ? 25 : 29;
+
+      return `
+        <svg viewBox="0 0 180 220" class="w-full h-full overflow-visible drop-shadow-md">
+          <!-- 半透明精靈小翅膀 -->
+          <path d="M 48 92 Q 10 62 18 105 Q 25 128 52 118 Z" fill="${wingFill}" stroke="${bodyStroke}" stroke-width="3"/>
+          <path d="M 132 92 Q 170 62 162 105 Q 155 128 128 118 Z" fill="${wingFill}" stroke="${bodyStroke}" stroke-width="3"/>
+
+          <!-- 精靈圓潤身體與小腳 -->
+          <ellipse cx="90" cy="146" rx="48" ry="48" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="4"/>
+          <ellipse cx="64" cy="193" rx="14" ry="10" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="3.5"/>
+          <ellipse cx="116" cy="193" rx="14" ry="10" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="3.5"/>
+
+          <!-- 精靈大圓頭 -->
+          <circle cx="90" cy="76" r="43" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="4"/>
+
+          ${isAction ? `
+            <!-- 藍色動作魔法精靈：尖尖魔法師小帽與星星 -->
+            <path d="M 54 44 L 90 6 L 126 44 Z" fill="${hatOrBowFill}" stroke="#1D4ED8" stroke-width="3.5" stroke-linejoin="round"/>
+            <ellipse cx="90" cy="45" rx="44" ry="8" fill="#60A5FA" stroke="#1D4ED8" stroke-width="3"/>
+            <polygon points="90,18 93,25 100,26 95,30 96,37 90,33 84,37 85,30 80,26 87,25" fill="#FDE047"/>
+          ` : `
+            <!-- 黃色心情魔法精靈：頭頂亮晶晶小皇冠與蝴蝶結 -->
+            <path d="M 66 36 L 74 16 L 90 28 L 106 16 L 114 36 Z" fill="#F59E0B" stroke="#B45309" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="90" cy="18" r="4.5" fill="#FF7597"/>
+            <path d="M 116 44 Q 134 32 132 48 Q 134 62 116 50 Z" fill="${hatOrBowFill}" stroke="#BE185D" stroke-width="2.5"/>
+          `}
+
+          <!-- 精靈水汪汪大眼睛與腮紅 -->
+          <circle cx="73" cy="74" r="6.5" fill="#1E293B"/>
+          <circle cx="75" cy="71.5" r="2.5" fill="#FFFFFF"/>
+          <circle cx="107" cy="74" r="6.5" fill="#1E293B"/>
+          <circle cx="109" cy="71.5" r="2.5" fill="#FFFFFF"/>
+          <ellipse cx="59" cy="83" rx="7" ry="4.5" fill="#FF9EB5" opacity="0.85"/>
+          <ellipse cx="121" cy="83" rx="7" ry="4.5" fill="#FF9EB5" opacity="0.85"/>
+          <!-- 可愛小嘴巴 -->
+          <path d="M84 86 Q 90 93 96 86" fill="none" stroke="#5C3A1D" stroke-width="3" stroke-linecap="round"/>
+
+          <!-- 精靈懷抱的白色大字卡 -->
+          <g transform="translate(12, 110)">
+            <rect x="0" y="0" width="156" height="72" rx="16" fill="#FFFFFF" stroke="${cardBorder}" stroke-width="4"/>
+            <rect x="44" y="-11" width="68" height="21" rx="10" fill="${badgeBg}" stroke="${cardBorder}" stroke-width="2"/>
+            <text x="78" y="3.5" text-anchor="middle" font-size="11.5" font-weight="900" fill="${textColor}">${badgeLabel}</text>
+            <text x="78" y="47" text-anchor="middle" font-size="${fontSize}" font-weight="900" fill="${textColor}">${wordText}</text>
+          </g>
+
+          <!-- 精靈雙手緊抱字卡 -->
+          <ellipse cx="20" cy="146" rx="13" ry="10" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="3.5"/>
+          <ellipse cx="160" cy="146" rx="13" ry="10" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="3.5"/>
+        </svg>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * 5. 遊戲核心狀態與流程控制
+     * =========================================================================
+     */
+    const gameState = {
+      levelIndex: 0,
+      phase: 'action', // 'action' | 'mood' | 'sentence' | 'victory'
+      clawX: 50,
+      isGrabbing: false,
+      currentBears: [],
+      selectedWords: [],
+      availableWords: [],
+      completedLevels: new Set(),
+      moveDirection: 0
+    };
+
+    // 初始化燈串與星星列
+    function initDecorations() {
+      const lightsGroup = document.getElementById('fairy-lights-group');
+      let bulbsHTML = '';
+      const count = 17;
+      for (let i = 0; i < count; i++) {
+        const x = 30 + (740 / (count - 1)) * i;
+        const t = i / (count - 1);
+        const y = i < 8 ? 6 + Math.sin(t * Math.PI * 2) * 7 : 6 + Math.sin((t - 0.5) * Math.PI * 2) * 7;
+        const cls = i % 2 === 0 ? 'fairy-bulb-even' : 'fairy-bulb-odd';
+        bulbsHTML += `<circle cx="${x}" cy="${y + 4}" r="6.5" class="${cls}" stroke="#D97706" stroke-width="1.5" />`;
+      }
+      lightsGroup.innerHTML = bulbsHTML;
+
+      renderStarsProgress();
+    }
+
+    function renderStarsProgress() {
+      const container = document.getElementById('stars-progress');
+      container.innerHTML = QUESTIONS.map((_, idx) => {
+        const done = gameState.completedLevels.has(idx);
+        return `<span class="transition-transform ${done ? 'scale-110' : 'opacity-30 grayscale'}" title="第 ${idx + 1} 關">⭐</span>`;
+      }).join('');
+    }
+
+    // 洗牌函數
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // 載入指定關卡
+    function loadLevel(index) {
+      gameState.levelIndex = index;
+      gameState.phase = 'action';
+      gameState.clawX = 50;
+      gameState.isGrabbing = false;
+      gameState.selectedWords = [];
+
+      const q = QUESTIONS[index];
+
+      // 更新頂部關卡編號與主角資訊（初始為無五官靜態階段）
+      document.getElementById('hud-level-num').textContent = index + 1;
+      document.getElementById('hud-total-num').textContent = QUESTIONS.length;
+      document.getElementById('subject-name-display').textContent = q.sceneName;
+      document.getElementById('scene-bg-container').innerHTML = renderStageVisual(index, false);
+      document.getElementById('life-magic-burst').classList.add('hidden');
+
+      const lifeBadge = document.getElementById('subject-life-badge');
+      lifeBadge.textContent = '💤 沉睡無五官';
+      lifeBadge.className = 'text-[11px] font-black px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600';
+
+      // 主角小圖示
+      const emojiMap = {
+        "烏雲": "🌧️", "小花": "🌸", "月亮": "🌙", "小溪": "🏞️",
+        "星星": "⭐", "大樹": "🌳", "雨滴": "💧", "太陽": "☀️"
+      };
+      document.getElementById('subject-mini-icon').innerHTML = `<span class="text-3xl">${emojiMap[q.sceneName] || "✨"}</span>`;
+
+      // 重置右側收集箱
+      document.getElementById('slot-action-status').textContent = '未獲得';
+      document.getElementById('slot-action-status').className = 'text-slate-400';
+      document.getElementById('collected-action-box').className = 'h-32 rounded-2xl border-3 border-dashed border-[#93C5FD] bg-[#EFF6FF]/70 flex flex-col items-center justify-center p-2 transition-all';
+      document.getElementById('collected-action-box').innerHTML = `
+        <span class="text-3xl opacity-30">💙</span>
+        <span class="text-xs font-bold text-blue-500 mt-1">動作魔法精靈</span>
+      `;
+
+      document.getElementById('slot-mood-status').textContent = '未獲得';
+      document.getElementById('slot-mood-status').className = 'text-slate-400';
+      document.getElementById('collected-mood-box').className = 'h-32 rounded-2xl border-3 border-dashed border-[#FCD34D] bg-[#FFFBEB]/70 flex flex-col items-center justify-center p-2 transition-all';
+      document.getElementById('collected-mood-box').innerHTML = `
+        <span class="text-3xl opacity-30">💛</span>
+        <span class="text-xs font-bold text-amber-600 mt-1">心情魔法精靈</span>
+      `;
+
+      // 重置取物洞口大鎖與蓋板
+      const chuteDoor = document.getElementById('chute-door');
+      const padlock = document.getElementById('chute-padlock');
+      const dollsDrop = document.getElementById('chute-dolls-drop');
+      chuteDoor.style.transform = 'rotateX(0deg)';
+      chuteDoor.style.opacity = '1';
+      padlock.style.transform = 'scale(1) rotate(0deg)';
+      padlock.style.opacity = '1';
+      document.getElementById('chute-status-text').textContent = '排句解鎖取物';
+      dollsDrop.className = 'relative z-10 flex items-center justify-center gap-1.5 transition-all duration-700 opacity-0 -translate-y-16';
+
+      // 隱藏覆蓋層
+      document.getElementById('sentence-overlay').classList.add('hidden');
+      document.getElementById('victory-overlay').classList.add('hidden');
+
+      // 重置鉗爪位置
+      updateClawPosition(50, false);
+      setClawOpen(true);
+
+      // 進入第 1 步：佈置 4 隻藍色動作魔法精靈
+      setupPhase('action');
+    }
+
+    function resetCurrentLevel() {
+      sfx.popWord();
+      loadLevel(gameState.levelIndex);
+    }
+
+    // 切換遊戲階段（action -> mood -> sentence）
+    function setupPhase(phase) {
+      gameState.phase = phase;
+      const q = QUESTIONS[gameState.levelIndex];
+
+      const badge1 = document.getElementById('step-badge-1');
+      const badge2 = document.getElementById('step-badge-2');
+      const badge3 = document.getElementById('step-badge-3');
+
+      const activeCls = 'flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#3B82F6] text-white shadow scale-105 transition-all';
+      const doneCls = 'flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#10B981] text-white shadow transition-all';
+      const idleCls = 'flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 text-gray-400 border-2 border-gray-200 transition-all';
+
+      if (phase === 'action') {
+        badge1.className = activeCls;
+        badge2.className = idleCls;
+        badge3.className = idleCls;
+
+        document.getElementById('banner-icon').textContent = '💙';
+        document.getElementById('banner-text').innerHTML = `第 1 步：請幫【<span class="text-[#D97706]">${q.sceneName}</span>】找找看，它會做什麼「<span class="text-[#2563EB]">動作</span>」呢？夾起動作魔法精靈！`;
+        document.getElementById('banner-hint-tag').textContent = '藍色精靈＝動作';
+        document.getElementById('banner-hint-tag').className = 'hidden sm:inline-block bg-[#DBEAFE] text-[#1D4ED8] font-black px-3 py-0.5 rounded-full text-xs md:text-sm border border-[#93C5FD]';
+
+        const options = shuffleArray([
+          { word: q.actionCorrect, isCorrect: true },
+          ...q.actionWrong.map(w => ({ word: w, isCorrect: false }))
+        ]);
+        renderSprites('action', options);
+
+      } else if (phase === 'mood') {
+        badge1.className = doneCls;
+        badge2.className = 'flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F59E0B] text-white shadow scale-105 transition-all';
+        badge3.className = idleCls;
+
+        document.getElementById('banner-icon').textContent = '💛';
+        document.getElementById('banner-text').innerHTML = `第 2 步：太棒了！那【<span class="text-[#D97706]">${q.sceneName}</span>】現在是什麼「<span class="text-[#B45309]">心情</span>」呢？夾起心情魔法精靈！`;
+        document.getElementById('banner-hint-tag').textContent = '黃色精靈＝心情';
+        document.getElementById('banner-hint-tag').className = 'hidden sm:inline-block bg-[#FEF3C7] text-[#B45309] font-black px-3 py-0.5 rounded-full text-xs md:text-sm border border-[#FCD34D]';
+
+        const options = shuffleArray([
+          { word: q.moodCorrect, isCorrect: true },
+          ...q.moodWrong.map(w => ({ word: w, isCorrect: false }))
+        ]);
+        renderSprites('mood', options);
+
+      } else if (phase === 'sentence') {
+        badge1.className = doneCls;
+        badge2.className = doneCls;
+        badge3.className = 'flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#8B5CF6] text-white shadow scale-105 transition-all';
+
+        document.getElementById('banner-icon').textContent = '🪄';
+        document.getElementById('banner-text').innerHTML = `第 3 步：集齊兩隻魔法精靈啦！快把詞語卡片排成通順的擬人句吧！`;
+        document.getElementById('banner-hint-tag').textContent = '點詞排句';
+        document.getElementById('banner-hint-tag').className = 'hidden sm:inline-block bg-[#EDE9FE] text-[#6D28D9] font-black px-3 py-0.5 rounded-full text-xs md:text-sm border border-[#C4B5FD]';
+
+        openSentencePuzzle();
+      }
+    }
+
+    // 渲染艙內 4 隻抱字卡魔法精靈
+    function renderSprites(type, options) {
+      const stage = document.getElementById('bears-stage');
+      // 保留舒適間距，避免精靈字卡重疊
+      const xAnchors = [14, 38, 62, 86];
+      gameState.currentBears = options.map((opt, idx) => ({
+        ...opt,
+        id: `bear-${idx}`,
+        xPercent: xAnchors[idx]
+      }));
+
+      stage.innerHTML = gameState.currentBears.map((sprite, idx) => `
+        <div id="${sprite.id}"
+             class="bear-item bear-idle absolute bottom-1 w-28 sm:w-32 md:w-36 h-36 sm:h-40 md:h-44 flex flex-col items-center justify-end transition-all duration-300"
+             style="left: ${sprite.xPercent}%; transform: translateX(-50%); animation-delay: ${idx * 0.35}s;">
+          ${createSpriteSVG(type, sprite.word)}
+        </div>
+      `).join('');
+    }
+
+    // 震動夾娃娃機：晃動機台並把所有精靈重新拉開安全間距
+    let isShakingMachine = false;
+    function shakeMachine() {
+      if (gameState.isGrabbing || isShakingMachine) return;
+      if (gameState.phase !== 'action' && gameState.phase !== 'mood') return;
+
+      isShakingMachine = true;
+      sfx.machineShake();
+
+      const cabinet = document.getElementById('claw-machine-cabinet');
+      const shakeBtn = document.getElementById('btn-shake');
+      shakeBtn.classList.add('pressed');
+      cabinet.classList.remove('machine-shaking');
+      void cabinet.offsetWidth;
+      cabinet.classList.add('machine-shaking');
+
+      // 強制將精靈重新分散到寬敞且不重疊的四個位置（帶一點隨機微調增添趣味）
+      const spacedAnchors = [13, 37.5, 62.5, 87];
+      // 順便隨機交換順序，讓重疊或靠太近的娃娃徹底分開
+      const shuffledIndices = shuffleArray([0, 1, 2, 3]);
+
+      gameState.currentBears.forEach((bear, i) => {
+        const slotIdx = shuffledIndices[i];
+        const jitter = (Math.random() - 0.5) * 3; // ±1.5% 安全微調，保證絕不重疊
+        const newX = Math.max(12, Math.min(88, spacedAnchors[slotIdx] + jitter));
+        bear.xPercent = newX;
+
+        const el = document.getElementById(bear.id);
+        if (el) {
+          el.classList.remove('sprite-locked', 'sprite-scatter-jump');
+          void el.offsetWidth;
+          el.style.transition = 'left 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)';
+          el.style.left = `${newX}%`;
+          el.classList.add('sprite-scatter-jump');
+        }
+      });
+
+      showToast('📳', '晃動娃娃機！魔法精靈們都乖乖分開排好隊啦！');
+
+      setTimeout(() => {
+        shakeBtn.classList.remove('pressed');
+        cabinet.classList.remove('machine-shaking');
+        isShakingMachine = false;
+      }, 560);
+    }
+
+    /**
+     * =========================================================================
+     * 6. 鉗爪左右移動與智慧磁吸垂降夾取物理動畫
+     * =========================================================================
+     */
+    function updateClawPosition(newX, playSound = true) {
+      const clamped = Math.max(12, Math.min(88, newX));
+      if (Math.abs(clamped - gameState.clawX) > 0.2) {
+        gameState.clawX = clamped;
+        const clawEl = document.getElementById('claw-assembly');
+        clawEl.style.left = `${clamped}%`;
+        if (playSound) sfx.moveTick();
+      }
+    }
+
+    function setClawOpen(isOpen) {
+      const leftArm = document.getElementById('claw-arm-left');
+      const rightArm = document.getElementById('claw-arm-right');
+      if (isOpen) {
+        leftArm.style.transform = 'rotate(16deg)';
+        rightArm.style.transform = 'rotate(-16deg)';
+      } else {
+        leftArm.style.transform = 'rotate(-10deg)';
+        rightArm.style.transform = 'rotate(10deg)';
+      }
+    }
+
+    // 持續移動循環（支援長按按鈕或長按方向鍵）
+    let lastFrameTime = 0;
+    function movementLoop(timestamp) {
+      if (!lastFrameTime) lastFrameTime = timestamp;
+      const dt = (timestamp - lastFrameTime) / 1000;
+      lastFrameTime = timestamp;
+
+      if (gameState.moveDirection !== 0 && !gameState.isGrabbing && (gameState.phase === 'action' || gameState.phase === 'mood')) {
+        const speed = 42; // 每秒移動 42% 寬度，順滑且好控制
+        updateClawPosition(gameState.clawX + gameState.moveDirection * speed * dt, false);
+      }
+      requestAnimationFrame(movementLoop);
+    }
+    requestAnimationFrame(movementLoop);
+
+    // 綁定左右按鈕（點擊單步微調 + 長按連續滑動）
+    function bindArrowButton(btnId, dir) {
+      const btn = document.getElementById(btnId);
+      let pressTimer = null;
+      let isHolding = false;
+
+      const startMove = (e) => {
+        e.preventDefault();
+        if (gameState.isGrabbing) return;
+        btn.classList.add('pressed');
+        // 單擊先微移一格並發聲
+        updateClawPosition(gameState.clawX + dir * 4.5, true);
+        isHolding = false;
+        pressTimer = setTimeout(() => {
+          isHolding = true;
+          gameState.moveDirection = dir;
+        }, 160);
+      };
+
+      const stopMove = () => {
+        btn.classList.remove('pressed');
+        clearTimeout(pressTimer);
+        if (isHolding) {
+          gameState.moveDirection = 0;
+          isHolding = false;
+        }
+      };
+
+      btn.addEventListener('mousedown', startMove);
+      btn.addEventListener('touchstart', startMove, { passive: false });
+      window.addEventListener('mouseup', stopMove);
+      window.addEventListener('touchend', stopMove);
+    }
+
+    bindArrowButton('btn-left', -1);
+    bindArrowButton('btn-right', 1);
+
+    // 鍵盤支援：ArrowLeft / ArrowRight 移動，Enter / Space 夾取
+    const keysDown = {};
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+        e.preventDefault();
+        if (!keysDown[e.key]) {
+          keysDown[e.key] = true;
+          document.getElementById('btn-left').classList.add('pressed');
+          updateClawPosition(gameState.clawX - 4, true);
+          gameState.moveDirection = -1;
+        }
+      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+        e.preventDefault();
+        if (!keysDown[e.key]) {
+          keysDown[e.key] = true;
+          document.getElementById('btn-right').classList.add('pressed');
+          updateClawPosition(gameState.clawX + 4, true);
+          gameState.moveDirection = 1;
+        }
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        if (gameState.phase === 'action' || gameState.phase === 'mood') {
+          e.preventDefault();
+          document.getElementById('btn-drop').classList.add('pressed');
+          triggerGrab();
+        }
+      } else if (e.key === 's' || e.key === 'S' || e.key === 'Shift') {
+        if (gameState.phase === 'action' || gameState.phase === 'mood') {
+          e.preventDefault();
+          shakeMachine();
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+        delete keysDown[e.key];
+        document.getElementById('btn-left').classList.remove('pressed');
+        if (gameState.moveDirection === -1) gameState.moveDirection = 0;
+      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+        delete keysDown[e.key];
+        document.getElementById('btn-right').classList.remove('pressed');
+        if (gameState.moveDirection === 1) gameState.moveDirection = 0;
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        document.getElementById('btn-drop').classList.remove('pressed');
+      }
+    });
+
+    // 執行垂降夾取（包含智慧磁吸微調定位）
+    function triggerGrab() {
+      if (gameState.isGrabbing) return;
+      if (gameState.phase !== 'action' && gameState.phase !== 'mood') return;
+
+      gameState.isGrabbing = true;
+      gameState.moveDirection = 0;
+      sfx.clawDrop();
+
+      const chamber = document.getElementById('glass-chamber');
+      const rope = document.getElementById('claw-rope');
+      const aimLaser = document.getElementById('aim-laser');
+
+      // 智慧磁吸判定：尋找鉗爪上方附近（容差放寬至 ±13.5%，涵蓋整個精靈寬度與邊緣）
+      let targetBear = null;
+      let minDiff = 999;
+      for (const bear of gameState.currentBears) {
+        const diff = Math.abs(gameState.clawX - bear.xPercent);
+        if (diff < minDiff) {
+          minDiff = diff;
+          targetBear = bear;
+        }
+      }
+
+      const isAligned = targetBear && minDiff <= 13.5;
+
+      // 若鉗爪位於精靈上方合理範圍內，精靈自動平滑微調到鉗爪正中央下方，確保精準夾起！
+      if (isAligned) {
+        const bearEl = document.getElementById(targetBear.id);
+        targetBear.xPercent = gameState.clawX;
+        bearEl.style.transition = 'left 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.24s ease';
+        bearEl.style.left = `${gameState.clawX}%`;
+        bearEl.classList.add('sprite-locked');
+      }
+
+      // 計算垂降距離（延伸至精靈頭部上方）
+      const dropHeight = Math.max(115, chamber.clientHeight * 0.48);
+      aimLaser.style.opacity = '0.2';
+      setClawOpen(true);
+      rope.style.transition = 'height 0.55s cubic-bezier(0.25, 0.8, 0.25, 1)';
+      rope.style.height = `${dropHeight}px`;
+
+      // 560ms 後到達底部並閉合鉗爪
+      setTimeout(() => {
+        setClawOpen(false);
+
+        if (!isAligned) {
+          // 完全不在任何精靈上方（例如最左/最右邊緣空隙）
+          showToast('🎯', '移動鉗爪到魔法精靈上方，再按「夾！」喔！');
+          sfx.catchWrong();
+          retractClawOnly();
+          return;
+        }
+
+        const bearEl = document.getElementById(targetBear.id);
+
+        if (targetBear.isCorrect) {
+          // 夾對啦！發出魔法金光並被鉗爪夾起升上
+          sfx.catchSuccess();
+          bearEl.classList.remove('bear-idle', 'sprite-locked');
+          bearEl.classList.add('magic-glow');
+
+          const liftDistance = dropHeight - 24;
+          rope.style.transition = 'height 0.6s ease-in-out';
+          rope.style.height = '24px';
+
+          bearEl.style.transition = 'transform 0.6s ease-in-out';
+          bearEl.style.transform = `translateX(-50%) translateY(-${liftDistance}px) scale(1.05)`;
+
+          const typeLabel = gameState.phase === 'action' ? '動作魔法精靈' : '心情魔法精靈';
+          showToast('🌟', `夾對啦！「${targetBear.word}」正是${QUESTIONS[gameState.levelIndex].sceneName}的${typeLabel}！`);
+
+          setTimeout(() => {
+            collectBearToSidebar(gameState.phase, targetBear.word);
+            bearEl.style.opacity = '0';
+            aimLaser.style.opacity = '1';
+            setClawOpen(true);
+            gameState.isGrabbing = false;
+
+            if (gameState.phase === 'action') {
+              setupPhase('mood');
+            } else if (gameState.phase === 'mood') {
+              setupPhase('sentence');
+            }
+          }, 750);
+
+        } else {
+          // 夾錯精靈：精靈左右抖動 + 溫和鼓勵提示
+          sfx.catchWrong();
+          bearEl.classList.remove('shake-wrong', 'sprite-locked');
+          void bearEl.offsetWidth;
+          bearEl.classList.add('shake-wrong');
+
+          const q = QUESTIONS[gameState.levelIndex];
+          const hintMsg = gameState.phase === 'action'
+            ? `哎呀！${q.sceneName}不會「${targetBear.word}」，再想想看喔！`
+            : `再想想喔！${q.sceneName}現在不是「${targetBear.word}」的心情呢！`;
+          showToast('💭', hintMsg);
+
+          setTimeout(() => {
+            setClawOpen(true);
+            retractClawOnly();
+          }, 300);
+        }
+      }, 560);
+    }
+
+    function retractClawOnly() {
+      const rope = document.getElementById('claw-rope');
+      const aimLaser = document.getElementById('aim-laser');
+      rope.style.transition = 'height 0.45s ease-out';
+      rope.style.height = '24px';
+      setTimeout(() => {
+        aimLaser.style.opacity = '1';
+        gameState.isGrabbing = false;
+      }, 460);
+    }
+
+    // 將夾對的魔法精靈放入右側收集箱
+    function collectBearToSidebar(type, word) {
+      if (type === 'action') {
+        document.getElementById('slot-action-status').textContent = '✅ 已收集';
+        document.getElementById('slot-action-status').className = 'text-emerald-600 font-black';
+        const box = document.getElementById('collected-action-box');
+        box.className = 'h-32 rounded-2xl border-3 border-solid border-[#3B82F6] bg-[#DBEAFE] flex flex-col items-center justify-center p-1 shadow-md';
+        box.innerHTML = `<div class="w-24 h-28">${createSpriteSVG('action', word)}</div>`;
+      } else {
+        document.getElementById('slot-mood-status').textContent = '✅ 已收集';
+        document.getElementById('slot-mood-status').className = 'text-emerald-600 font-black';
+        const box = document.getElementById('collected-mood-box');
+        box.className = 'h-32 rounded-2xl border-3 border-solid border-[#F59E0B] bg-[#FEF3C7] flex flex-col items-center justify-center p-1 shadow-md';
+        box.innerHTML = `<div class="w-24 h-28">${createSpriteSVG('mood', word)}</div>`;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 7. 步驟三：魔法句子重組互動邏輯
+     * =========================================================================
+     */
+    function openSentencePuzzle() {
+      const q = QUESTIONS[gameState.levelIndex];
+      document.getElementById('clue-subject').textContent = q.sceneName;
+      document.getElementById('clue-mood').textContent = q.moodCorrect;
+      document.getElementById('clue-action').textContent = q.actionCorrect;
+
+      // 準備打亂順序的詞語卡（確保不會一開始就剛好排對）
+      let shuffled = shuffleArray(q.words.map((w, idx) => ({ id: idx, text: w })));
+      if (shuffled.map(x => x.text).join('') === q.words.join('') && shuffled.length > 1) {
+        [shuffled[0], shuffled[1]] = [shuffled[1], shuffled[0]];
+      }
+
+      gameState.availableWords = shuffled;
+      gameState.selectedWords = [];
+      renderSentenceUI();
+
+      document.getElementById('sentence-overlay').classList.remove('hidden');
+    }
+
+    function renderSentenceUI() {
+      const dropzone = document.getElementById('sentence-dropzone');
+      const bank = document.getElementById('word-bank');
+
+      // 渲染已排入的句子槽
+      if (gameState.selectedWords.length === 0) {
+        dropzone.innerHTML = `<span class="text-slate-400 font-bold text-base md:text-lg">👇 請按順序點擊下方詞語卡片 👇</span>`;
+      } else {
+        dropzone.innerHTML = gameState.selectedWords.map((item, idx) => `
+          <button type="button" onclick="removeWordFromSentence(${idx})"
+                  class="word-chip bg-[#DBEAFE] hover:bg-[#BFDBFE] text-[#1E3A8A] border-3 border-[#3B82F6] font-black text-xl md:text-2xl px-4 py-2 rounded-2xl shadow-sm cursor-pointer flex items-center gap-1.5"
+                  title="點擊退回詞語">
+            <span>${item.text}</span>
+            <span class="text-xs text-blue-500">✕</span>
+          </button>
+        `).join('') + `<span class="text-2xl font-black text-slate-600 ml-1">。</span>`;
+      }
+
+      // 渲染下方待選詞語池
+      const selectedIds = new Set(gameState.selectedWords.map(w => w.id));
+      bank.innerHTML = gameState.availableWords.map((item) => {
+        const isUsed = selectedIds.has(item.id);
+        if (isUsed) {
+          return `
+            <div class="bg-slate-100 border-2 border-dashed border-slate-300 text-slate-300 font-black text-xl md:text-2xl px-5 py-2.5 rounded-2xl">
+              ${item.text}
+            </div>`;
+        }
+        return `
+          <button type="button" onclick="selectWordForSentence(${item.id})"
+                  class="word-chip bg-gradient-to-b from-[#FFF9DB] to-[#FFE07D] hover:brightness-105 text-[#78350F] border-b-4 border-[#D97706] border-2 border-[#F59E0B] font-black text-xl md:text-2xl px-5 py-2.5 rounded-2xl shadow-md cursor-pointer">
+            ${item.text}
+          </button>`;
+      }).join('');
+    }
+
+    function selectWordForSentence(id) {
+      const item = gameState.availableWords.find(w => w.id === id);
+      if (!item) return;
+      sfx.popWord();
+      gameState.selectedWords.push(item);
+      renderSentenceUI();
+    }
+
+    function removeWordFromSentence(slotIdx) {
+      sfx.popWord();
+      gameState.selectedWords.splice(slotIdx, 1);
+      renderSentenceUI();
+    }
+
+    function clearSentenceSlots() {
+      sfx.popWord();
+      gameState.selectedWords = [];
+      renderSentenceUI();
+    }
+
+    function checkSentenceOrder() {
+      const q = QUESTIONS[gameState.levelIndex];
+      const dropzone = document.getElementById('sentence-dropzone');
+
+      if (gameState.selectedWords.length < q.words.length) {
+        sfx.catchWrong();
+        dropzone.classList.remove('shake-wrong');
+        void dropzone.offsetWidth;
+        dropzone.classList.add('shake-wrong');
+        showToast('🧩', '還有詞語卡片沒有排進去喔！請把所有詞語都排好。');
+        return;
+      }
+
+      const userSentence = gameState.selectedWords.map(w => w.text).join('') + '。';
+      if (userSentence === q.answerSentence) {
+        // 排對啦！觸發魔法鑰匙解鎖取物洞口高潮動畫！
+        triggerUnlockSequence();
+      } else {
+        sfx.catchWrong();
+        dropzone.classList.remove('shake-wrong');
+        void dropzone.offsetWidth;
+        dropzone.classList.add('shake-wrong');
+        showToast('🤔', '詞語順序好像有點不同，全班一起大聲讀讀看順不順口？');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 8. 魔法鑰匙生成 ➔ 解鎖取物洞口 ➔ 賦予事物生命動畫 ➔ 通關慶祝
+     * =========================================================================
+     */
+    function triggerUnlockSequence() {
+      gameState.phase = 'victory';
+      gameState.completedLevels.add(gameState.levelIndex);
+      renderStarsProgress();
+
+      document.getElementById('sentence-overlay').classList.add('hidden');
+      sfx.unlockKey();
+      showToast('🗝️', '句子排對了！生成擬人魔法鑰匙，正在解鎖取物洞口！');
+
+      const flyingKey = document.getElementById('flying-key');
+      const padlock = document.getElementById('chute-padlock');
+      const lockRect = padlock.getBoundingClientRect();
+
+      flyingKey.style.left = `${window.innerWidth / 2 - 30}px`;
+      flyingKey.style.top = `${window.innerHeight / 2 - 40}px`;
+      flyingKey.style.transition = 'none';
+      flyingKey.classList.remove('hidden');
+      flyingKey.classList.add('key-appear');
+
+      // 0.85 秒後鑰匙飛向大鎖頭
+      setTimeout(() => {
+        flyingKey.classList.remove('key-appear');
+        flyingKey.style.transition = 'all 0.65s cubic-bezier(0.34, 1.56, 0.64, 1)';
+        flyingKey.style.left = `${lockRect.left - 8}px`;
+        flyingKey.style.top = `${lockRect.top - 10}px`;
+        flyingKey.style.transform = 'scale(0.85) rotate(45deg)';
+      }, 850);
+
+      // 1.55 秒後大鎖打開，取出精靈，機體內的事物爆發魔法星星並被賦予生命！
+      setTimeout(() => {
+        flyingKey.classList.add('hidden');
+        padlock.style.transform = 'scale(1.3) rotate(25deg) translateY(-16px)';
+        padlock.style.opacity = '0';
+
+        const chuteDoor = document.getElementById('chute-door');
+        chuteDoor.style.opacity = '0';
+        document.getElementById('chute-status-text').textContent = '已解鎖！';
+
+        const dollsDrop = document.getElementById('chute-dolls-drop');
+        dollsDrop.className = 'relative z-10 flex items-center justify-center gap-1.5 transition-all duration-700 opacity-100 translate-y-1';
+
+        // 觸發擬人魔法：星星閃耀 + 主角事物長出五官活起來！
+        const q = QUESTIONS[gameState.levelIndex];
+        sfx.magicLifeSparkle();
+        const burstEl = document.getElementById('life-magic-burst');
+        burstEl.classList.remove('hidden');
+
+        // 切換場景為「賦予生命」動態版
+        document.getElementById('scene-bg-container').innerHTML = renderStageVisual(gameState.levelIndex, true);
+
+        const lifeBadge = document.getElementById('subject-life-badge');
+        lifeBadge.textContent = '✨ 魔法賦予生命！';
+        lifeBadge.className = 'text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-300 text-amber-950 animate-pulse';
+
+        document.getElementById('banner-icon').textContent = '✨';
+        document.getElementById('banner-text').innerHTML = `哇！擬人魔法生效了！快看【<span class="text-[#D97706]">${q.sceneName}</span>】像人一樣活起來了！`;
+
+        sfx.victoryFanfare();
+        launchConfetti();
+      }, 1550);
+
+      // 3.6 秒後（讓全班充分欣賞約 2 秒賦予生命動畫）於下方彈出完整擬人句慶祝卡
+      setTimeout(() => {
+        const q = QUESTIONS[gameState.levelIndex];
+        document.getElementById('victory-sentence').textContent = q.answerSentence;
+        document.getElementById('victory-analysis').innerHTML = `
+          <span class="bg-amber-100 text-amber-800 px-3 py-1 rounded-full border border-amber-300">主角：${q.sceneName}</span>
+          <span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full border border-yellow-300">💛 心情精靈：${q.moodCorrect}</span>
+          <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full border border-blue-300">💙 動作精靈：${q.actionCorrect}</span>
+        `;
+
+        const nextBtn = document.getElementById('btn-next-level');
+        if (gameState.completedLevels.size === QUESTIONS.length) {
+          nextBtn.textContent = '🏆 領取全班榮譽獎狀！';
+        } else {
+          nextBtn.textContent = '下一關 ➔';
+        }
+
+        document.getElementById('victory-overlay').classList.remove('hidden');
+      }, 3650);
+    }
+
+    function nextLevel() {
+      sfx.popWord();
+      if (gameState.completedLevels.size === QUESTIONS.length) {
+        document.getElementById('victory-overlay').classList.add('hidden');
+        document.getElementById('master-modal').classList.remove('hidden');
+        launchConfetti();
+        return;
+      }
+      const nextIdx = (gameState.levelIndex + 1) % QUESTIONS.length;
+      loadLevel(nextIdx);
+    }
+
+    function restartAllGame() {
+      sfx.popWord();
+      gameState.completedLevels.clear();
+      renderStarsProgress();
+      document.getElementById('master-modal').classList.add('hidden');
+      loadLevel(0);
+    }
+
+    /**
+     * =========================================================================
+     * 9. 選關介面、音效開關、Toast 提示與彩帶粒子動畫
+     * =========================================================================
+     */
+    function openLevelModal() {
+      sfx.popWord();
+      const grid = document.getElementById('level-grid');
+      grid.innerHTML = QUESTIONS.map((q, idx) => {
+        const isCurrent = idx === gameState.levelIndex;
+        const isDone = gameState.completedLevels.has(idx);
+        return `
+          <button type="button" onclick="selectLevelFromModal(${idx})"
+                  class="p-3 rounded-2xl border-3 text-left transition cursor-pointer flex flex-col justify-between ${
+                    isCurrent
+                      ? 'bg-amber-100 border-amber-500 shadow-md'
+                      : 'bg-white hover:bg-orange-50 border-orange-200'
+                  }">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-orange-600">第 ${idx + 1} 關</span>
+              <span>${isDone ? '⭐' : '🧚'}</span>
+            </div>
+            <div class="text-xl font-black text-[#5C3A1D] my-1">${q.sceneName}</div>
+            <div class="text-xs font-bold text-slate-500">${q.moodCorrect}・${q.actionCorrect}</div>
+          </button>
+        `;
+      }).join('');
+      document.getElementById('level-modal').classList.remove('hidden');
+    }
+
+    function closeLevelModal() {
+      document.getElementById('level-modal').classList.add('hidden');
+    }
+
+    function selectLevelFromModal(idx) {
+      sfx.popWord();
+      closeLevelModal();
+      loadLevel(idx);
+    }
+
+    /**
+     * =========================================================================
+     * 10. 老師自訂圖片上傳與本地儲存管理
+     * =========================================================================
+     */
+    function openCustomImageModal() {
+      sfx.popWord();
+      renderCustomImageList();
+      document.getElementById('custom-img-modal').classList.remove('hidden');
+    }
+
+    function closeCustomImageModal() {
+      sfx.popWord();
+      document.getElementById('custom-img-modal').classList.add('hidden');
+      const isAlive = gameState.phase === 'victory';
+      document.getElementById('scene-bg-container').innerHTML = renderStageVisual(gameState.levelIndex, isAlive);
+    }
+
+    function renderCustomImageList() {
+      const list = document.getElementById('custom-img-list');
+      list.innerHTML = QUESTIONS.map((q, idx) => {
+        const stored = savedCustomImages[idx] || {};
+        const idleSrc = stored.idle || q.customIdleImg || '';
+        const aliveSrc = stored.alive || q.customAliveImg || '';
+        const idlePreview = idleSrc
+          ? (isVideoSource(idleSrc)
+              ? `<video src="${idleSrc}" autoplay loop muted playsinline class="w-11 h-11 rounded-lg object-cover border border-slate-300 shrink-0"></video>`
+              : `<img src="${idleSrc}" class="w-11 h-11 rounded-lg object-cover border border-slate-300 shrink-0" />`)
+          : `<div class="w-11 h-11 rounded-lg bg-slate-200 flex items-center justify-center text-xs font-bold text-slate-500 shrink-0">預設</div>`;
+        const alivePreview = aliveSrc
+          ? (isVideoSource(aliveSrc)
+              ? `<video src="${aliveSrc}" autoplay loop muted playsinline class="w-11 h-11 rounded-lg object-cover border border-amber-300 shrink-0"></video>`
+              : `<img src="${aliveSrc}" class="w-11 h-11 rounded-lg object-cover border border-amber-300 shrink-0" />`)
+          : `<div class="w-11 h-11 rounded-lg bg-amber-100 flex items-center justify-center text-xs font-bold text-amber-600 shrink-0">預設</div>`;
+
+        return `
+          <div class="bg-white border-2 border-pink-200 rounded-2xl p-3 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-2 min-w-[110px]">
+              <span class="bg-pink-100 text-pink-800 font-black px-2.5 py-1 rounded-lg text-sm">第 ${idx + 1} 關</span>
+              <span class="font-black text-lg text-[#5C3A1D]">${q.sceneName}</span>
+            </div>
+
+            <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+              <!-- 初始圖片/影片 -->
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  ${idlePreview}
+                  <div class="truncate">
+                    <div class="text-xs font-black text-slate-700">1. 初始畫面（無五官）</div>
+                    <div class="text-[11px] text-slate-400 truncate">${idleSrc ? (isVideoSource(idleSrc) ? '已自訂 MP4 影片' : '已自訂圖片') : '使用內建插畫'}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <label class="bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg cursor-pointer">
+                    上傳
+                    <input type="file" accept="image/*,video/mp4,video/webm" class="hidden" onchange="handleCustomImageUpload(event, ${idx}, 'idle')" />
+                  </label>
+                  ${idleSrc ? `<button type="button" onclick="clearSingleCustomImage(${idx}, 'idle')" class="bg-slate-200 hover:bg-slate-300 text-slate-600 text-xs font-bold px-2 py-1.5 rounded-lg cursor-pointer">清除</button>` : ''}
+                </div>
+              </div>
+
+              <!-- 賦予生命後圖片/影片 -->
+              <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  ${alivePreview}
+                  <div class="truncate">
+                    <div class="text-xs font-black text-amber-900">2. 賦予生命（通關動態）</div>
+                    <div class="text-[11px] text-amber-600 truncate">${aliveSrc ? (isVideoSource(aliveSrc) ? '已自訂 MP4 影片' : '已自訂圖片/GIF') : '使用內建動畫'}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <label class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg cursor-pointer">
+                    上傳
+                    <input type="file" accept="image/*,video/mp4,video/webm" class="hidden" onchange="handleCustomImageUpload(event, ${idx}, 'alive')" />
+                  </label>
+                  ${aliveSrc ? `<button type="button" onclick="clearSingleCustomImage(${idx}, 'alive')" class="bg-slate-200 hover:bg-slate-300 text-slate-600 text-xs font-bold px-2 py-1.5 rounded-lg cursor-pointer">清除</button>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleCustomImageUpload(event, levelIdx, stageKey) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      if (!savedCustomImages[levelIdx]) savedCustomImages[levelIdx] = {};
+
+      // 若為影片檔案，使用 ObjectURL 確保大檔流暢播放不卡頓
+      if (file.type.startsWith('video/')) {
+        const videoUrl = URL.createObjectURL(file);
+        savedCustomImages[levelIdx][stageKey] = videoUrl;
+        showToast('🎬', `已載入第 ${levelIdx + 1} 關的 MP4 影片（重新整理頁面後需重新選取）`);
+        renderCustomImageList();
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        savedCustomImages[levelIdx][stageKey] = e.target.result;
+        try {
+          localStorage.setItem(CUSTOM_IMG_STORAGE_KEY, JSON.stringify(savedCustomImages));
+          showToast('🖼️', `已成功更新第 ${levelIdx + 1} 關的圖片！`);
+        } catch (err) {
+          showToast('⚠️', '圖片檔案較大，僅在本次開啟期間有效（建議單張小於 500KB）');
+        }
+        renderCustomImageList();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearSingleCustomImage(levelIdx, stageKey) {
+      if (savedCustomImages[levelIdx]) {
+        delete savedCustomImages[levelIdx][stageKey];
+        localStorage.setItem(CUSTOM_IMG_STORAGE_KEY, JSON.stringify(savedCustomImages));
+      }
+      renderCustomImageList();
+    }
+
+    function resetAllCustomImages() {
+      savedCustomImages = {};
+      localStorage.removeItem(CUSTOM_IMG_STORAGE_KEY);
+      renderCustomImageList();
+      showToast('✨', '已全部恢復為內建手繪動畫！');
+    }
+
+    function toggleSound() {
+      sfx.enabled = !sfx.enabled;
+      const stageVideo = document.getElementById('stage-custom-video');
+      if (stageVideo) {
+        stageVideo.muted = !sfx.enabled;
+        if (sfx.enabled) stageVideo.play().catch(() => {});
+      }
+      const btn = document.getElementById('btn-sound');
+      if (sfx.enabled) {
+        btn.textContent = '🔊 音效：開';
+        btn.className = 'bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#92400E] font-bold px-3 py-1 rounded-xl border-2 border-[#FCD34D] text-sm md:text-base transition cursor-pointer';
+        sfx.popWord();
+      } else {
+        btn.textContent = '🔇 音效：關';
+        btn.className = 'bg-slate-200 hover:bg-slate-300 text-slate-600 font-bold px-3 py-1 rounded-xl border-2 border-slate-300 text-sm md:text-base transition cursor-pointer';
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(icon, text) {
+      const toast = document.getElementById('toast-message');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-text').textContent = text;
+
+      toast.classList.remove('opacity-0', '-translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-3');
+      }, 2400);
+    }
+
+    // 繽紛彩帶粒子系統
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti() {
+      const colors = ['#FF7597', '#FFD166', '#06D6A0', '#4CC9F0', '#B5179E', '#FF9F1C'];
+      for (let i = 0; i < 120; i++) {
+        confettiParticles.push({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * 200,
+          w: 8 + Math.random() * 8,
+          h: 6 + Math.random() * 10,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 4,
+          vy: 2.5 + Math.random() * 4.5,
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 8
+        });
+      }
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      if (confettiParticles.length > 0) {
+        confettiParticles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          cCtx.save();
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate((p.rot * Math.PI) / 180);
+          cCtx.fillStyle = p.color;
+          cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          cCtx.restore();
+        });
+        confettiParticles = confettiParticles.filter(p => p.y < confettiCanvas.height + 30);
+      }
+      requestAnimationFrame(animateConfetti);
+    }
+    animateConfetti();
+
+    // 啟動遊戲
+    window.onload = () => {
+      initDecorations();
+      loadLevel(0);
+    };
+  </script>
+</body>
+</html>
